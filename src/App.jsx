@@ -4,6 +4,8 @@ import { AnimatePresence } from 'framer-motion'
 import { MagStormProvider } from './context/MagStormContext'
 import { SolarPredictionProvider } from './context/SolarPredictionContext'
 import { TelemetryProvider } from './context/TelemetryContext'
+import { VoiceProvider } from './context/VoiceContext'
+import StormVoiceAlert from './components/StormVoiceAlert'
 
 import HomePage from './pages/HomePage'
 
@@ -55,6 +57,7 @@ export default function App() {
       <SolarPredictionProvider>
       <MagStormProvider>
       <TelemetryProvider>
+      <VoiceProvider>
       <Suspense fallback={<Loading />}>
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
@@ -73,6 +76,8 @@ export default function App() {
           </Routes>
         </AnimatePresence>
       </Suspense>
+      <StormVoiceAlert />
+      </VoiceProvider>
       </TelemetryProvider>
       </MagStormProvider>
       </SolarPredictionProvider>

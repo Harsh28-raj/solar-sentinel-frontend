@@ -32,6 +32,7 @@ import RiskBadge from '../components/RiskBadge'
 import AIPredictionPanel from '../components/AIPredictionPanel'
 import GlobeRiskScene from '../components/GlobeRiskScene'
 import SolarDiskViewer from '../components/SolarDiskViewer'
+import BriefingCard from '../components/BriefingCard'
 import { useSolarPrediction } from '../context/SolarPredictionContext'
 import { useTelemetry } from '../context/TelemetryContext'
 import { fetchHelioRiskSatellites } from '../utils/helioApi'
@@ -529,6 +530,9 @@ export default function DashboardPage() {
                 </div>
               </div>
             </section>
+
+            {/* Spoken space-weather briefing (ElevenLabs) */}
+            <BriefingCard />
 
             {/* ══════════════════════════════════════════════════════════
                 4. PRIMARY TACTICAL WORKSPACE (2-COLUMN GRID)
