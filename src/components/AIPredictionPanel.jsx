@@ -53,7 +53,9 @@ function RiskLevelBadge({ level }) {
 // ── Confidence Bar ────────────────────────────────────────────────────────────
 
 function ConfidenceBar({ score }) {
-  const pct = score != null ? Math.min(100, Math.max(0, score)) : 0
+  // The CNN backend doesn't report a confidence, so hide the bar rather than show 0%
+  if (score == null) return null
+  const pct = Math.min(100, Math.max(0, score))
   return (
     <div className="ai-confidence-wrap">
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11 }}>
@@ -89,7 +91,7 @@ function PredictionResults({ prediction, source }) {
         {source && (
           <span className="ai-source-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             {source === 'live'
-              ? <><Radio size={10} strokeWidth={2} /> NASA SOHO Live</>
+              ? <><Radio size={10} strokeWidth={2} /> {prediction.imageSource || 'NASA SDO'} Live</>
               : <><Upload size={10} strokeWidth={2} /> Uploaded Image</>
             }
           </span>
@@ -99,7 +101,7 @@ function PredictionResults({ prediction, source }) {
       {/* Main metric grid */}
       <div className="ai-result-grid">
         <div className="ai-result-card" style={{ '--card-accent': 'rgba(34,211,238,0.45)' }}>
-          <span className="ai-result-label">Flare Class</span>
+          <span className="ai-result-label">AI Flare Estimate</span>
           <span className="ai-result-value" style={{
             color: prediction.riskLevel === 'HIGH'
               ? 'var(--risk-high)'
@@ -109,6 +111,7 @@ function PredictionResults({ prediction, source }) {
           }}>
             {prediction.flareClass}
           </span>
+          <span className="ai-result-sub">experimental</span>
         </div>
 
         <div className="ai-result-card" style={{ '--card-accent': 'rgba(124,58,237,0.45)' }}>
@@ -129,12 +132,20 @@ function PredictionResults({ prediction, source }) {
           <span className="ai-result-sub">W/m2</span>
         </div>
 
-        <div className="ai-result-card" style={{ '--card-accent': 'rgba(34,211,238,0.35)' }}>
-          <span className="ai-result-label">Region</span>
-          <span className="ai-result-value" style={{ fontSize: 14 }}>
-            {prediction.anomaly?.regionName ?? 'Stable Matrix'}
-          </span>
-        </div>
+        {prediction.measuredFlareClass ? (
+          <div className="ai-result-card" style={{ '--card-accent': 'rgba(53,242,140,0.45)' }}>
+            <span className="ai-result-label">NOAA Measured</span>
+            <span className="ai-result-value ai-flux-mono">{prediction.measuredFlareClass}</span>
+            <span className="ai-result-sub">GOES X-ray, live</span>
+          </div>
+        ) : (
+          <div className="ai-result-card" style={{ '--card-accent': 'rgba(34,211,238,0.35)' }}>
+            <span className="ai-result-label">Region</span>
+            <span className="ai-result-value" style={{ fontSize: 14 }}>
+              {prediction.anomaly?.regionName ?? 'Stable Matrix'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Confidence */}

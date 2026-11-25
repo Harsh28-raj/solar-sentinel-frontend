@@ -26,13 +26,14 @@ import { normalizeSatellite } from '../utils/helioApi'
 import 'leaflet/dist/leaflet.css'
 import '../styles/map.css'
 import '../styles/earthThreat.css'
+import { FLARE_API_URL, MAGSTORM_API_URL, SATELLITE_API_URL } from '../config/api'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
 // ─────────────────────────────────────────────────────────────────────────────
-const API_V3 = 'https://solar-sentinel-v3.onrender.com'
-const API_V2 = 'https://solar-sentinel-v2.onrender.com'
-const API_V1 = 'https://solar-sentinel-1.onrender.com'
+const API_V3 = FLARE_API_URL
+const API_V2 = MAGSTORM_API_URL
+const API_V1 = SATELLITE_API_URL
 const REFRESH_MS = 60_000
 
 

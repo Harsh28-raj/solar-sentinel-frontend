@@ -483,7 +483,9 @@ export default function DashboardPage() {
                 </div>
                 <div className="dash-hud-tile-sub">
                   <span>
-                    Confidence: {(prediction?.confidenceScore ?? prediction?.confidence_score)?.toFixed?.(1) ?? '—'}%
+                    {prediction?.measuredFlareClass
+                      ? `NOAA measured: ${prediction.measuredFlareClass}`
+                      : 'AI estimate (experimental)'}
                   </span>
                 </div>
               </div>

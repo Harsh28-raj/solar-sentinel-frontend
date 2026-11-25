@@ -18,7 +18,7 @@
 const ELEVEN_TTS_URL = 'https://api.elevenlabs.io/v1/text-to-speech'
 const DEFAULT_VOICE_ID = 'JBFqnCBsd6RMkjVDRZzb' // ElevenLabs premade voice "George"
 const DEFAULT_MODEL_ID = 'eleven_flash_v2_5'
-const DEFAULT_MAGSTORM_URL = 'https://solar-sentinel-v2.onrender.com'
+const DEFAULT_MAGSTORM_URL = 'https://solar-sentinel-backend-1.onrender.com'
 
 // Reuse a briefing (text + audio) for this long unless the storm class changes.
 const BRIEFING_TTL_MS = 15 * 60 * 1000
@@ -145,9 +145,9 @@ export function buildBriefingText(impact, mode) {
 }
 
 const FLARE_ALERTS = {
-  CRITICAL: 'Red alert. Critical solar flare risk. An X-class flare is predicted. Expect high-frequency radio blackouts on the sunlit side of Earth. Satellite operators should enable radiation safe mode now.',
-  HIGH: 'Red alert. High solar flare risk. An M-class flare is predicted. Radio blackouts and satellite radiation exposure are likely. Operators should prepare protective measures.',
-  MEDIUM: 'Caution. Moderate solar flare risk. A C-class flare is predicted. Minor radio disturbances are possible. Continue monitoring.',
+  CRITICAL: 'Red alert. Critical solar flare risk. Our AI estimates X-class activity. Expect high-frequency radio blackouts on the sunlit side of Earth. Satellite operators should enable radiation safe mode now.',
+  HIGH: 'Red alert. High solar flare risk. Our AI estimates M-class activity. Radio blackouts and satellite radiation exposure are likely. Operators should prepare protective measures.',
+  MEDIUM: 'Caution. Moderate solar flare risk. Our AI estimates C-class activity. Minor radio disturbances are possible. Continue monitoring.',
   LOW: 'Solar activity is low. Background flare levels only. All systems normal.',
 }
 

@@ -1,8 +1,8 @@
 import axios from 'axios'
 import { riskLevelFromScore } from './risk'
+import { SATELLITE_API_URL } from '../config/api'
 
-const DEFAULT_API_BASE = 'https://solar-sentinel-1.onrender.com'
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/$/, '')
+const API_BASE = SATELLITE_API_URL
 
 function buildUrl(path, params) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`

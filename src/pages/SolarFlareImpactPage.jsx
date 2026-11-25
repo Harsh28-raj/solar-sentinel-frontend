@@ -23,6 +23,7 @@ import SolarDiskViewer from '../components/SolarDiskViewer'
 import GridImpactMap from '../components/GridImpactMap'
 import { fetchLivePrediction, fetchInfrastructureImpact } from '../utils/solarPredictionApi'
 import { fetchFullHelioRisk, pickCuratedTop50Satellites } from '../utils/helioApi'
+import { FLARE_API_URL, MAGSTORM_API_URL, SATELLITE_API_URL } from '../config/api'
 import '../styles/flareImpact.css'
 
 /* ── Helpers ── */
@@ -332,7 +333,7 @@ export default function SolarFlareImpactPage() {
                     <div>
                       <h3 className="sfi-section-heading">1. Live Solar Flare Prediction & Anomaly Localization</h3>
                       <div className="sfi-section-sub">
-                        Target API: POST https://solar-sentinel-v3.onrender.com/api/v1/ai/predict-live
+                        Target API: POST {FLARE_API_URL}/api/v1/ai/predict-live
                       </div>
                     </div>
                   </div>
@@ -418,13 +419,13 @@ export default function SolarFlareImpactPage() {
                         <span className="sfi-metric-sub">Threat Severity</span>
                       </div>
 
-                      {/* Confidence Score */}
+                      {/* NOAA measured value next to the AI estimate (the CNN has no confidence score) */}
                       <div className="sfi-metric-card" style={{ borderLeft: '3px solid var(--neonA)' }}>
-                        <span className="sfi-metric-label">Confidence Score</span>
+                        <span className="sfi-metric-label">NOAA Measured</span>
                         <span className="sfi-metric-value" style={{ color: 'var(--neonC)' }}>
-                          {flareData.confidence_score != null ? `${flareData.confidence_score}%` : '—'}
+                          {flareData.measuredFlareClass || '—'}
                         </span>
-                        <span className="sfi-metric-sub">Model Probability</span>
+                        <span className="sfi-metric-sub">GOES X-ray · AI estimate is experimental</span>
                       </div>
 
                       {/* Predicted Log Flux */}
@@ -482,7 +483,7 @@ export default function SolarFlareImpactPage() {
                     <div>
                       <h3 className="sfi-section-heading">2A. Terrestrial Power Grid Risk Rankings & Geo Map</h3>
                       <div className="sfi-section-sub">
-                        Target API: GET https://solar-sentinel-v2.onrender.com/api/v1/infrastructure/impact?mode=live (grid_heatmap_triggers)
+                        Target API: GET {MAGSTORM_API_URL}/api/v1/infrastructure/impact?mode=live (grid_heatmap_triggers)
                       </div>
                     </div>
                   </div>
@@ -657,7 +658,7 @@ export default function SolarFlareImpactPage() {
                     <div>
                       <h3 className="sfi-section-heading">2B. High-Latitude Aviation Corridor Advisories</h3>
                       <div className="sfi-section-sub">
-                        Target API: GET https://solar-sentinel-v2.onrender.com/api/v1/infrastructure/impact?mode=live (aviation_alerts)
+                        Target API: GET {MAGSTORM_API_URL}/api/v1/infrastructure/impact?mode=live (aviation_alerts)
                       </div>
                     </div>
                   </div>
@@ -771,7 +772,7 @@ export default function SolarFlareImpactPage() {
                     <div>
                       <h3 className="sfi-section-heading">3. Orbital Satellite Risk & Shielding Directives</h3>
                       <div className="sfi-section-sub">
-                        Target API: GET https://solar-sentinel-1.onrender.com/api/helio-risk (curated_top_10 / all_satellites)
+                        Target API: GET {SATELLITE_API_URL}/api/helio-risk (curated_top_10 / all_satellites)
                       </div>
                     </div>
                   </div>

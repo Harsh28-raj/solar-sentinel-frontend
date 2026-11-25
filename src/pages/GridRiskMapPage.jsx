@@ -7,6 +7,7 @@ import Sidebar from '../components/Sidebar'
 import { useMagStormMode } from '../context/MagStormContext'
 import 'leaflet/dist/leaflet.css'
 import '../styles/map.css'
+import { MAGSTORM_API_URL } from '../config/api'
 
 /* ── helpers ── */
 function alertColor(level) {
@@ -128,7 +129,7 @@ export default function GridRiskMapPage() {
     setError('')
     try {
       const res = await axios.get(
-        `https://solar-sentinel-v2.onrender.com/api/v1/infrastructure/impact?mode=${currentMode}`,
+        `${MAGSTORM_API_URL}/api/v1/infrastructure/impact?mode=${currentMode}`,
         { signal }
       )
       setData(res.data)

@@ -1,6 +1,14 @@
 import axios from "axios";
+import { FLARE_API_URL, MAGSTORM_API_URL } from "../config/api";
 
-const API_URL = "https://solar-sentinel-v3.onrender.com";
+const API_URL = FLARE_API_URL;
+
+// The UI has LOW / MEDIUM / HIGH styles; an X-class (CRITICAL) result shows as HIGH,
+// and flareClass still names the X-class
+function normalizeRiskLevel(level) {
+  const upper = level ? level.toUpperCase() : "LOW";
+  return upper === "CRITICAL" ? "HIGH" : upper;
+}
 
 // Health Check
 export async function fetchBackendHealth() {
@@ -30,9 +38,7 @@ export async function fetchLivePrediction() {
     predictedLogFlux: data.predicted_log_flux,
     realSpaceFlux: data.real_space_flux,
     flareClass: data.flare_class,
-    riskLevel: data.risk_level
-      ? data.risk_level.toUpperCase()
-      : "LOW",
+    riskLevel: normalizeRiskLevel(data.risk_level),
     confidenceScore: data.confidence_score,
 
     anomaly: {
@@ -53,6 +59,13 @@ export async function fetchLivePrediction() {
         "Stable Matrix",
     },
 
+    // Image the AI read, and NOAA's measured value to show next to the AI estimate
+    imageSource: data.image_source || null,
+    imageTime: data.image_time || null,
+    measuredFlareClass: data.measured_flare_class || null,
+    measuredFlux: data.measured_flux ?? null,
+    measuredTime: data.measured_time || null,
+
     // Exact API response fields
     flare_class: data.flare_class,
     risk_level: data.risk_level,
@@ -70,7 +83,7 @@ export async function fetchLivePrediction() {
 }
 
 // Infrastructure & Aviation Impact (API v2)
-const INFRA_API_URL = "https://solar-sentinel-v2.onrender.com";
+const INFRA_API_URL = MAGSTORM_API_URL;
 
 export async function fetchInfrastructureImpact(mode = "live", signal) {
   const response = await axios.get(
@@ -105,9 +118,7 @@ export async function fetchManualPrediction(
     predictedLogFlux: data.predicted_log_flux,
     realSpaceFlux: data.real_space_flux,
     flareClass: data.flare_class,
-    riskLevel: data.risk_level
-      ? data.risk_level.toUpperCase()
-      : "LOW",
+    riskLevel: normalizeRiskLevel(data.risk_level),
     confidenceScore: data.confidence_score,
 
     anomaly: {

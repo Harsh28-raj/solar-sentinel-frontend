@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom'
 const links = [
   { to: '/', label: 'Home' },
   { to: '/dashboard', label: 'Dashboard' },
-  { to: '/satellites', label: 'HelioScar' },
+  { to: '/satellites', label: 'HelioStar' },
   { to: '/solar-system', label: 'Solar System' },
   { to: '/globe-risk', label: 'Globe Risk' },
   { to: '/magstorm', label: 'MagStorm Shield' },

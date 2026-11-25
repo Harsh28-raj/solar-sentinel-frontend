@@ -9,8 +9,9 @@ import PageTransition from '../components/PageTransition'
 import Sidebar from '../components/Sidebar'
 import { useMagStormMode } from '../context/MagStormContext'
 import MagStormLoader from '../components/MagStormLoader'
+import { MAGSTORM_API_URL } from '../config/api'
 
-const API_URL = "https://solar-sentinel-v2.onrender.com";
+const API_URL = MAGSTORM_API_URL;
 
 /* Tiny inline SVG helpers — no emoji, no extra deps */
 function LiveDot({ active }) {
@@ -59,6 +60,10 @@ function aviationStatusColor(s) {
   if (v === 'WARNING') return '#ffbf1f'
   return '#ff5c8a'
 }
+// On calm days the backend sends "All grids operational..." as its only action; that isn't a mitigation
+function countMitigationActions(actions) {
+  return (actions || []).filter(a => !/all grids operational/i.test(a)).length
+}
 function fmtTimestamp(ts) {
   if (!ts) return '—'
   try { return new Date(ts).toUTCString().replace('GMT', 'UTC') }
@@ -73,24 +78,25 @@ function fmtCountdown(sec) {
   return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
 }
 
-/** Derive threat level from Kp index. Returns concrete hex colors (safe for CSS template literals). */
+/** Derive threat level from Kp index, aligned with NOAA: Kp 4 = active, a storm starts at Kp 5 (G1),
+ *  Kp 7 = G3, Kp 8+ = G4-G5. Returns concrete hex colors (safe for CSS template literals). */
 function getThreatLevel(kp) {
   if (kp == null) return { level: 'UNKNOWN', idx: -1, color: '#94a3b8' }
   if (kp >= 8)   return { level: 'CRITICAL', idx: 4, color: '#ff5c8a' }
-  if (kp >= 6)   return { level: 'SEVERE',   idx: 3, color: '#ff7043' }
-  if (kp >= 4)   return { level: 'HIGH',     idx: 2, color: '#ffbf1f' }
-  if (kp >= 2)   return { level: 'ELEVATED', idx: 1, color: '#ffd740' }
+  if (kp >= 7)   return { level: 'SEVERE',   idx: 3, color: '#ff7043' }
+  if (kp >= 5)   return { level: 'HIGH',     idx: 2, color: '#ffbf1f' }
+  if (kp >= 4)   return { level: 'ELEVATED', idx: 1, color: '#ffd740' }
   return           { level: 'SAFE',     idx: 0, color: '#38ef7d' }
 }
 
-/** DEFCON level: 1 = CATASTROPHIC, 5 = SAFE */
+/** DEFCON level: 1 = CATASTROPHIC, 5 = SAFE (same Kp steps as getThreatLevel) */
 function calcDefcon(kp, stormClass, isSim) {
   const cls = String(stormClass || '').toUpperCase()
   let level = 5
   if      (kp >= 8 || cls === 'G5' || cls === 'X5') level = 1
-  else if (kp >= 6 || cls === 'G4' || cls === 'G3') level = 2
-  else if (kp >= 4 || cls === 'G2' || cls === 'M')  level = 3
-  else if (kp >= 2 || cls === 'G1')                 level = 4
+  else if (kp >= 7 || cls === 'G4' || cls === 'G3') level = 2
+  else if (kp >= 5 || cls === 'G2' || cls === 'M')  level = 3
+  else if (kp >= 4 || cls === 'G1')                 level = 4
   if (isSim) level = Math.min(2, level)
   return level
 }
@@ -228,11 +234,12 @@ function EmergencyBanner({ stormClass, sevColor, etaSeconds, mode }) {
   const isSim = mode === 'simulation'
   const bannerColor = isSim
     ? '#ff5c8a'
-    : (sevColor && !/green|#35f28c/i.test(sevColor) ? sevColor : '#38ef7d')
-  const isSevere = isSim || (sevColor && !/green|#35f28c/i.test(sevColor))
+    : (sevColor && !/green|#35f28c|#00ff00/i.test(sevColor) ? sevColor : '#38ef7d')
+  const isSevere = isSim || (sevColor && !/green|#35f28c|#00ff00/i.test(sevColor))
+  // Backend sends "Nominal" (mixed case)
   const threatLabel = isSim
     ? 'CRITICAL EMERGENCY'
-    : (!stormClass || stormClass === 'NOMINAL' ? 'NOMINAL MONITORING' : 'ACTIVE STORM')
+    : (!stormClass || String(stormClass).toUpperCase() === 'NOMINAL' ? 'NOMINAL MONITORING' : 'ACTIVE STORM')
   const impactStatus = etaSeconds > 0
     ? `IMPACT IN ${fmtCountdown(etaSeconds)}`
     : etaSeconds === 0 ? 'IMPACT NOW'
@@ -491,7 +498,7 @@ function MissionBrief({ data, mode }) {
   const eta       = data.storm_metadata?.eta_seconds
   const gridCnt   = (data.grid_heatmap_triggers  || []).length
   const aviCnt    = (data.aviation_alerts        || []).length
-  const actCnt    = (data.automated_actions      || []).length
+  const actCnt    = countMitigationActions(data.automated_actions)
   const { level } = getThreatLevel(kp)
   const ts        = data.timestamp ? new Date(data.timestamp).toUTCString().replace('GMT', 'UTC') : 'UNKNOWN'
 
@@ -565,7 +572,7 @@ function StormTimeline({ data }) {
   const eta      = data.storm_metadata?.eta_seconds
   const gridCnt  = (data.grid_heatmap_triggers || []).length
   const aviCnt   = (data.aviation_alerts       || []).length
-  const actCnt   = (data.automated_actions     || []).length
+  const actCnt   = countMitigationActions(data.automated_actions)
 
   const stages = [
     { id:'detect',   Icon: Sun,         label:'Solar Activity Detected',   active: kp != null && kp > 0,       detail: kp != null ? `Kp ${kp}` : 'Monitoring' },
