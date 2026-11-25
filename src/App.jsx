@@ -11,7 +11,6 @@ import HomePage from './pages/HomePage'
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const SatelliteRiskPage = lazy(() => import('./pages/SatelliteRiskPage'))
-const GridRiskPage = lazy(() => import('./pages/GridRiskPage'))
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'))
 const GlobeRiskPage = lazy(() => import('./pages/GlobeRiskPage'))
 const SolarSystemPage = lazy(() => import('./pages/SolarSystemPage'))
@@ -66,7 +65,7 @@ export default function App() {
             <Route path="/satellites" element={<SatelliteRiskPage />} />
             <Route path="/solar-system" element={<SolarSystemPage />} />
             <Route path="/globe-risk" element={<GlobeRiskPage />} />
-            <Route path="/grid-risk" element={<GridRiskPage />} />
+            <Route path="/grid-risk" element={<Navigate to="/grid-heatmap" replace />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/magstorm" element={<MagStormDashboardPage />} />
             <Route path="/grid-heatmap" element={<GridRiskMapPage />} />

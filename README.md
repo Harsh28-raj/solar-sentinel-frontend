@@ -1,107 +1,124 @@
-# SolarSentinel — Real-Time Space Weather Intelligence
+<p align="center"><img src="docs/banner.svg" alt="SolarSentinel" width="100%"></p>
 
-SolarSentinel is a high-performance, neon-cyberpunk **multi-page React command center** for monitoring **live solar events**, **orbital satellite risk**, and **terrestrial geomagnetic grid & aviation impact**, powered by live neural prediction and space weather APIs.
+# SolarSentinel: Space Weather Intelligence
 
----
+SolarSentinel is a real-time space-weather command center. It tracks solar flares, geomagnetic storms and satellite risk from live NASA and NOAA data, and translates them into impact on **satellites**, **India's power grid** and **aviation routes**. A PyTorch CNN estimates flare activity from solar images, and ElevenLabs gives spoken briefings and storm alarms.
 
-## Live Data Flow & API Architecture
+This repository is the **frontend** (React + Vite, deployed on Vercel). The APIs live in [solar-sentinel-backend](https://github.com/Harsh28-raj/solar-sentinel-backend).
 
-SolarSentinel integrates live telemetry across three real-time cloud backend services:
+## Features
 
-### 1. Solar Flare AI Prediction Service
-- **Live Flare Prediction**: `POST https://solar-sentinel-v3.onrender.com/api/v1/ai/predict-live`
-  - Ingests real-time NASA SOHO solar flux irradiance.
-  - Returns `flare_class`, `risk_level`, `confidence_score`, `predicted_log_flux`, `real_space_flux`, and `anomaly_localization` (`region_name`, `quadrant`, `x_coordinate_percent`, `y_coordinate_percent`).
-- **Manual Image Flare Prediction**: `POST https://solar-sentinel-v3.onrender.com/api/v1/ai/flare-prediction`
-  - Allows uploading optical coronal images to run neural network flare classification and anomaly localization.
+| Module | Route | What it does |
+|---|---|---|
+| Home | `/` | 3D Earth with live solar wind, Kp, flare class and storm ETA |
+| Dashboard | `/dashboard` | Live status cards, spoken briefing, satellite risk leaderboard, AI flare prediction |
+| HelioStar | `/satellites` | ~875 real satellites with live positions; search, filter and an explainable risk score |
+| Solar System | `/solar-system` | 3D Sun–Earth scene driven by the latest AI flare estimate |
+| Globe Risk | `/globe-risk` | 3D globe of satellites colored by risk; click one for details |
+| MagStorm Shield | `/magstorm` | Geomagnetic storm level, L1 → Earth ETA, grid actions, aviation advisories; live/simulation toggle |
+| Grid Heatmap | `/grid-heatmap` | Map of 14 Indian grid nodes colored by storm risk |
+| Flare Impact | `/flare-impact` | AI estimate vs NOAA measured flare, location on the solar disc, combined impact |
+| Earth Threat Center | `/analytics` | One view combining all three backends |
+| Voice | every page | ElevenLabs spoken briefing and storm-change alarms |
 
-### 2. Terrestrial Infrastructure & Aviation Service
-- **Endpoint**: `GET https://solar-sentinel-v2.onrender.com/api/v1/infrastructure/impact?mode=live`
-  - **Live Telemetry**: Real solar wind velocity (`live_telemetry.speed`) and planetary Kp index (`live_telemetry.kp_index`).
-  - **Storm Metadata**: Geomagnetic storm class (`storm_class`), severity color (`severity_color`), and estimated time of arrival (`formatted_eta`).
-  - **Grid Heatmap Triggers**: Regional electrical grid matrices with induced risk values (`grid_heatmap_triggers`: `region`, `alert_level`, `value`, `lat`, `lng`).
-  - **Aviation Advisories**: High-latitude and polar flight route alerts with operational directives (`aviation_alerts`: `route_id`, `status`, `action`).
-  - **Automated Actions**: Automated grid mitigation and reactive load balancing procedures (`automated_actions`).
+## Architecture
 
-### 3. HelioScar Satellite Risk Service
-- **Endpoint**: `GET https://solar-sentinel-1.onrender.com/api/helio-risk`
-  - **Constellation Telemetry**: Fleet of verified orbital assets with Norad tracking coordinates (`all_satellites` and `curated_top_10`).
-  - **Fields**: Satellite name, orbit type (LEO/MEO/GEO), altitude (`alt`), real coordinates (`lat`, `lng`), radiation dosage risk score (`risk_score`), operational status (`status`), and shielding directives (`recommendation`).
-  - **Metadata**: Global alert level and coronal X-ray flux levels.
+```mermaid
+flowchart LR
+    subgraph Vercel
+        SPA["React SPA"]
+        VOICE["/api/voice<br/>serverless function"]
+    end
+    subgraph Render
+        FL["Flare AI API"]
+        MS["MagStorm API"]
+        SR["Satellite Risk API"]
+    end
+    EL["ElevenLabs TTS"]
 
----
-
-## Key Modules & Pages
-
-### 1. Solar Flare Impact Center (`/flare-impact`)
-- Cross-domain command dashboard correlating all three live APIs.
-- Displays core prediction metrics (`flare_class`, `risk_level`, `confidence_score`, `predicted_log_flux`, `real_space_flux`).
-- Visualizes solar anomaly coordinates on a dedicated Solar Disk Coordinate Matrix with clear distinction that solar percentage coordinates are not Earth coordinates.
-- Interactive OpenStreetMap (React Leaflet) for grid heatmap triggers, with click-to-fly synchronization between ranked cards and map pins (no API key required).
-- Aviation corridor status monitoring and satellite risk directives.
-
-### 2. HelioScar Satellite Risk (`/satellites`)
-- Curated Top 10 vs. All Satellites (1,000 assets) live toggle.
-- Filter by risk level (`ALL`, `HIGH`, `MEDIUM`, `LOW`).
-- Live search by satellite name, orbit, or shielding recommendation.
-- Dynamic Chart.js risk profile visualization.
-
-### 3. Globe Risk View (`/globe-risk`)
-- Interactive Three.js 3D Earth rendering verified satellites from `/api/helio-risk` using real latitude, longitude, and altitude.
-- No generated or fake random satellites; only satellites with API coordinates are plotted.
-- Illustrative orbital rings passing through satellite positions with clear labeling that telemetry does not include TLE orbital elements.
-- Filter by `ALL`, `HIGH`, `MEDIUM`, and `LOW` risk tiers. Click-to-inspect satellite details.
-
-### 4. Operations Dashboard (`/dashboard`)
-- Real-time stat cards streaming solar wind speed, Kp index, flare class, and active corridor alert counts from live APIs.
-- Integrated AI Prediction Panel with live scan button and image dropzone.
-- Live satellite risk leaderboard and active aviation route table.
-
-### 5. Grid Risk (`/grid-risk` & `/grid-heatmap`)
-- Regional geomagnetic induction overlays mapped onto OpenStreetMap tiles.
-- Geomagnetic storm ETA and suggested operational mitigation procedures.
-
-### 6. Home Command View (`/`)
-- Rotating Three.js Earth with real-time solar wind, Kp index, flare classification, and storm ETA streaming through `TelemetryContext`.
-
----
-
-## Tech Stack
-
-- **Framework**: React 19 + Vite 8
-- **Routing**: `react-router-dom`
-- **Animations**: `framer-motion`
-- **3D Graphics**: `three` + `@react-three/fiber`
-- **Charts**: `chart.js` + `react-chartjs-2`
-- **Mapping**: `leaflet` + `react-leaflet` using OpenStreetMap tiles (no API keys required)
-- **HTTP Client**: `axios`
-- **Icons**: `lucide-react`
-- **Styling**: Vanilla CSS tokens (`src/styles/*.css`)
-
----
-
-## Setup & Run
-
-### Prerequisites
-- Node.js 18+ (tested on Node 20+)
-
-### Install Dependencies
-```bash
-npm install
+    SPA --> FL & MS & SR
+    SPA --> VOICE
+    VOICE --> MS
+    VOICE --> EL
 ```
 
-### Start Development Server
-```bash
-npm run dev
-```
-Open your browser at: `http://localhost:5173/`
+The browser calls the three APIs directly. Only the voice feature goes through a server function, so the ElevenLabs key never reaches the browser. See [docs/02-architecture.md](docs/02-architecture.md).
 
-### Build for Production
+## Quick start
+
+Requires **Node.js 20+**.
+
 ```bash
-npm run build
+git clone https://github.com/Harsh28-raj/solar-sentinel-frontend.git
+cd solar-sentinel-frontend
+npm ci
+cp .env.example .env.local      # optional: add ELEVENLABS_API_KEY for voice
+npm run dev                     # http://localhost:5173
 ```
 
-### Preview Production Build
-```bash
-npm run preview
+With no configuration, the app uses the production APIs.
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server with hot reload (also serves `/api/voice`) |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | ESLint |
+
+## Configuration
+
+| Variable | Where it's used | Default |
+|---|---|---|
+| `VITE_FLARE_API_URL` | browser | `https://solar-sentinel-backend.onrender.com` |
+| `VITE_MAGSTORM_API_URL` | browser | `https://solar-sentinel-backend-1.onrender.com` |
+| `VITE_SATELLITE_API_URL` | browser | `https://solar-sentinel-backend-2.onrender.com` |
+| `ELEVENLABS_API_KEY` | server only | none (voice falls back to alarm tones) |
+| `MAGSTORM_API_URL` | server only | `https://solar-sentinel-backend-1.onrender.com` |
+
+`VITE_*` values are baked into the bundle at build time, so redeploy after changing them. **Never** give a secret a `VITE_` prefix.
+
+## Project structure
+
+```text
+├── api/voice.js              # Vercel serverless entry for /api/voice
+├── server/voiceHandler.js    # ElevenLabs proxy logic (shared by Vercel and the Vite dev server)
+├── src/
+│   ├── config/api.js         # backend base URLs (single source of truth)
+│   ├── context/              # app-wide state: telemetry, AI prediction, MagStorm mode, voice
+│   ├── utils/                # API clients and helpers
+│   ├── pages/                # one component per route
+│   ├── components/           # shared UI, 3D scenes, maps
+│   ├── styles/               # theme tokens and per-page CSS
+│   └── assets/textures/      # Earth and Sun textures
+├── docs/                     # project documentation
+├── vercel.json               # SPA rewrites
+└── vite.config.js
 ```
+
+## Documentation
+
+| # | Document | Read it when you… |
+|---|---|---|
+| 1 | [Overview](docs/01-overview.md) | are new: what it does, what's live and what's rule-based |
+| 2 | [Architecture](docs/02-architecture.md) | need the data flow and which page uses which API |
+| 3 | [Local setup](docs/03-local-setup.md) | want to run or debug it on your machine |
+| 4 | [Frontend guide](docs/04-frontend-guide.md) | are working on a page, component or API client |
+| 5 | [Deployment](docs/05-deployment.md) | deploy to Vercel or change environment variables |
+| 6 | [Voice (ElevenLabs)](docs/06-voice-elevenlabs.md) | work on the spoken briefing or alarms |
+| 7 | [Limitations & roadmap](docs/07-limitations-roadmap.md) | pick the next task or prepare a demo |
+| – | [Contributing](CONTRIBUTING.md) | are about to open a pull request |
+
+Backend API reference: [solar-sentinel-backend/docs/API.md](https://github.com/Harsh28-raj/solar-sentinel-backend/blob/main/docs/API.md).
+
+## Tech stack
+
+React 19 · Vite 8 · React Router 7 · Three.js / React Three Fiber · Leaflet + OpenStreetMap · Chart.js · Framer Motion · Axios · ElevenLabs TTS · Vercel
+
+## Data sources
+
+NASA SDO (solar images) · NOAA SWPC (solar wind, Bz, Kp, X-ray, protons, aurora) · CelesTrak (satellite orbits) · OpenStreetMap (map tiles)
+
+## Team
+
+- **Akshat Sharma** ([@akshat23yash15-creator](https://github.com/akshat23yash15-creator)): frontend, voice
+- **Harsh Raj** ([@Harsh28-raj](https://github.com/Harsh28-raj)): backend, ML, integration
