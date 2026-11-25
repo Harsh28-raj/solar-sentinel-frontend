@@ -78,7 +78,7 @@ export default function EarthScene({ className }) {
     // Vibrant Blue Earth Sphere
     const earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, 96, 96)
     const earthMat = new THREE.MeshPhongMaterial({
-      color: new THREE.Color('#38bdf8'),
+      color: new THREE.Color('#60a5fa'),
       map: dayMap,
       normalMap,
       specularMap,

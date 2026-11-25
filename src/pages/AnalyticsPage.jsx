@@ -72,32 +72,32 @@ function logApiResponse(label, data) {
 // ─────────────────────────────────────────────────────────────────────────────
 function threatPalette(riskLevel, kp) {
   const r = String(riskLevel ?? '').toUpperCase()
-  if (r === 'HIGH'   || (kp != null && kp >= 7)) return { hex: '#ff3b3b', label: 'HIGH' }
-  if (r === 'MEDIUM' || (kp != null && kp >= 4)) return { hex: '#ffbf1f', label: 'MEDIUM' }
-  return { hex: '#35f28c', label: 'LOW' }
+  if (r === 'HIGH'   || (kp != null && kp >= 7)) return { hex: '#ef4444', label: 'HIGH' }
+  if (r === 'MEDIUM' || (kp != null && kp >= 4)) return { hex: '#f59e0b', label: 'MEDIUM' }
+  return { hex: '#22c55e', label: 'LOW' }
 }
 
 function alertHex(level) {
-  if (!level) return '#35f28c'
+  if (!level) return '#22c55e'
   const v = String(level).toUpperCase()
-  if (v === 'RED'    || v === 'CRITICAL') return '#ff3b3b'
+  if (v === 'RED'    || v === 'CRITICAL') return '#ef4444'
   if (v === 'ORANGE'                    ) return '#ff7b22'
-  if (v === 'YELLOW' || v === 'WARNING' ) return '#ffbf1f'
-  return '#35f28c'
+  if (v === 'YELLOW' || v === 'WARNING' ) return '#f59e0b'
+  return '#22c55e'
 }
 
 function aviHex(status) {
   if (!status) return '#888'
   const v = String(status).toUpperCase()
-  if (v === 'NOMINAL') return '#35f28c'
-  if (v === 'WARNING') return '#ffbf1f'
-  return '#ff3b3b'
+  if (v === 'NOMINAL') return '#22c55e'
+  if (v === 'WARNING') return '#f59e0b'
+  return '#ef4444'
 }
 
 function scoreHex(score) {
-  if (score >= 70) return '#ff3b3b'
-  if (score >= 50) return '#ffbf1f'
-  return '#35f28c'
+  if (score > 75) return '#ef4444'
+  if (score > 45) return '#f59e0b'
+  return '#22c55e'
 }
 
 function circleR(value) {
@@ -272,7 +272,7 @@ function ImpactPath({ orbHex, etaLabel, loading = false }) {
         {/* Earth orb */}
         <circle cx="370" cy="36" r="12"
           fill={`rgba(34,100,255,0.18)`}
-          stroke="rgba(34,211,238,0.7)"
+          stroke="rgba(96, 165, 250,0.7)"
           strokeWidth="1.5"
           filter="url(#etcGlow)"
         />
@@ -281,7 +281,7 @@ function ImpactPath({ orbHex, etaLabel, loading = false }) {
         />
         {/* Earth ring */}
         <ellipse cx="370" cy="36" rx="15" ry="5"
-          fill="none" stroke="rgba(34,211,238,0.3)" strokeWidth="0.8"
+          fill="none" stroke="rgba(96, 165, 250,0.3)" strokeWidth="0.8"
         />
 
         {/* Animated particles */}
@@ -316,16 +316,19 @@ function ThreatHero({ data, infra, loading, error, onRefresh, ts }) {
   const windSpeed    = infra?.live_telemetry?.speed              ?? null
   const stormClass   = infra?.storm_metadata?.storm_class        ?? data?.storm_metadata?.storm_class ?? null
   const formattedEta = infra?.storm_metadata?.formatted_eta      ?? data?.storm_metadata?.formatted_eta ?? null
-  const sevColor     = infra?.storm_metadata?.severity_color     ?? data?.storm_metadata?.severity_color ?? null
   const flareClass   = data?.flare_class                         ?? null
-  const riskLevel    = data?.risk_level                          ?? null
+  // Prefer NOAA's measured flare class over the experimental AI estimate
+  const measuredLetter = String(data?.measured_flare_class ?? '').charAt(0).toUpperCase()
+  const measuredRisk   = { X: 'HIGH', M: 'HIGH', C: 'MEDIUM', B: 'LOW', A: 'LOW' }[measuredLetter] ?? null
+  const riskLevel    = measuredRisk ?? data?.risk_level           ?? null
   const confidence   = data?.confidence_score                    ?? null
 
   // Consider the hero "loaded" when either source has arrived
   const anyData = data != null || infra != null
 
   const palette = threatPalette(riskLevel, kp)
-  const orbHex  = sevColor || palette.hex
+  // Colour must match the threat label (severity_color is green whenever there's no storm)
+  const orbHex  = palette.hex
   const pct     = confidence != null ? Math.min(100, Math.max(0, confidence)) : null
 
   // value=null → skeleton (still loading), value=string → show it
@@ -338,7 +341,7 @@ function ThreatHero({ data, infra, loading, error, onRefresh, ts }) {
     },
     {
       label: 'Solar Wind',
-      value: anyData ? (windSpeed != null ? `${windSpeed} km/s` : 'N/A') : null,
+      value: anyData ? (windSpeed != null ? String(windSpeed).replace(/\s*km\/s$/i, '') : 'N/A') : null,
       unit: 'km / s',
       color: 'var(--neonC)',
     },
@@ -352,7 +355,7 @@ function ThreatHero({ data, infra, loading, error, onRefresh, ts }) {
       label: 'Flare Class',
       value: anyData ? (flareClass || 'None') : null,
       unit: 'x-ray burst',
-      color: '#ffbf1f',
+      color: '#f59e0b',
     },
   ]
 
@@ -455,7 +458,7 @@ function ThreatHero({ data, infra, loading, error, onRefresh, ts }) {
         {/* Confidence bar — skeleton while loading */}
         {(loading && !anyData)
           ? (
-            <div className="etc-hero-stat" style={{ gridColumn: 'span 2', borderColor: 'rgba(34,211,238,0.1)' }}>
+            <div className="etc-hero-stat" style={{ gridColumn: 'span 2', borderColor: 'rgba(96, 165, 250,0.1)' }}>
               <div className="etc-hero-stat-label">AI Confidence</div>
               <div style={{
                 height: 4, borderRadius: 999,
@@ -464,7 +467,7 @@ function ThreatHero({ data, infra, loading, error, onRefresh, ts }) {
               }}>
                 <div style={{
                   height: '100%', width: '60%', borderRadius: 999,
-                  background: 'rgba(34,211,238,0.15)',
+                  background: 'rgba(96, 165, 250,0.15)',
                   animation: 'etcSkeletonPulse 1.4s ease-in-out infinite',
                 }} />
               </div>
@@ -474,7 +477,7 @@ function ThreatHero({ data, infra, loading, error, onRefresh, ts }) {
             <div className="etc-hero-stat" style={{
               gridColumn: 'span 2',
               '--stat-accent': 'var(--neonC)',
-              borderColor: 'rgba(34,211,238,0.16)',
+              borderColor: 'rgba(96, 165, 250,0.16)',
             }}>
               <div className="etc-hero-stat-label">AI Confidence</div>
               <div className="etc-confidence">
@@ -543,8 +546,8 @@ function GridDefenceMap({ triggers, loading, error, sevColor }) {
             const popup = (
               <Popup>
                 <div style={{
-                  fontFamily: 'monospace', minWidth: 170,
-                  background: '#090b1a', color: '#e0e0e0',
+                  fontFamily: 'var(--mono)', minWidth: 170,
+                  background: '#0b0b10', color: '#e0e0e0',
                   border: `1.5px solid ${hex}66`, borderRadius: 10, padding: '12px 14px',
                   boxShadow: `0 0 18px ${hex}33`,
                 }}>
@@ -651,7 +654,7 @@ function SatelliteTracker({ satellites, loading, error }) {
               {sats.map((sat, i) => {
                 const hex   = scoreHex(sat.riskScore)
                 const pct   = Math.min(100, Math.max(0, sat.riskScore))
-                const riskLabel = sat.riskScore >= 70 ? 'HIGH' : sat.riskScore >= 50 ? 'MED' : 'LOW'
+                const riskLabel = sat.riskScore > 75 ? 'HIGH' : sat.riskScore > 45 ? 'MED' : 'LOW'
 
                 return (
                   <Motion.div
@@ -684,7 +687,7 @@ function SatelliteTracker({ satellites, loading, error }) {
                         <div className="etc-sat-bar-fill" style={{
                           width: `${pct}%`,
                           background: `linear-gradient(90deg, ${hex}aa, ${hex})`,
-                          boxShadow: pct >= 70 ? `0 0 6px ${hex}88` : 'none',
+                          boxShadow: pct > 75 ? `0 0 6px ${hex}88` : 'none',
                         }} />
                       </div>
                       <span className="etc-sat-score" style={{ color: hex }}>{sat.riskScore}</span>
@@ -694,7 +697,7 @@ function SatelliteTracker({ satellites, loading, error }) {
                       <span className="etc-sat-status-dot" style={{
                         background: hex,
                         boxShadow: `0 0 4px ${hex}`,
-                        animation: pct >= 70 ? 'etcPulse 1.8s ease-in-out infinite' : 'none',
+                        animation: pct > 75 ? 'etcPulse 1.8s ease-in-out infinite' : 'none',
                       }} />
                       <span className="etc-sat-status-text">{sat.status}</span>
                     </div>
@@ -746,7 +749,7 @@ function AviationCorridors({ alerts, loading, error }) {
                 <div className="etc-avi-status-row">
                   <span className="etc-avi-status-dot" style={{
                     background: hex, boxShadow: `0 0 6px ${hex}`,
-                    animation: hex === '#ff3b3b' ? 'etcPulse 1.6s ease-in-out infinite' : 'none',
+                    animation: hex === '#ef4444' ? 'etcPulse 1.6s ease-in-out infinite' : 'none',
                   }} />
                   <span className="etc-avi-status-label" style={{ color: hex }}>{a.status ?? 'Unknown'}</span>
                 </div>
@@ -765,14 +768,14 @@ function AviationCorridors({ alerts, loading, error }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function SpaceWeatherIntel({ meta, loading, error }) {
   const cards = [
-    { label: 'Flare Class',  value: meta?.flare_class  ?? '--', sub: 'X-ray burst classification', accent: '#ffbf1f' },
+    { label: 'Flare Class',  value: meta?.flare_class  ?? '--', sub: 'X-ray burst classification', accent: '#f59e0b' },
     { label: 'X-Ray Flux',   value: meta?.x_ray_flux  != null ? String(meta.x_ray_flux)  : '--', sub: 'W/m² (measured)', accent: 'var(--neonC)' },
     { label: 'Proton Flux',  value: meta?.proton_flux != null ? String(meta.proton_flux) : '--', sub: 'pfu at >10 MeV', accent: 'var(--neonB)' },
     {
       label: 'Global Alert', value: meta?.global_alert ?? '--', sub: 'NOAA alert status',
       accent: String(meta?.global_alert ?? '').toUpperCase().includes('HIGH') ||
               String(meta?.global_alert ?? '').toUpperCase().includes('WARNING')
-        ? '#ff3b3b' : '#35f28c',
+        ? '#ef4444' : '#22c55e',
     },
   ]
 
@@ -834,7 +837,7 @@ function buildFeedEntries({ threat, infra, helio, threatTs }) {
 
     entries.push({
       id: 'threat-risk',
-      color: rl?.toUpperCase() === 'HIGH' ? '#ff3b3b' : rl?.toUpperCase() === 'MEDIUM' ? '#ffbf1f' : '#35f28c',
+      color: rl?.toUpperCase() === 'HIGH' ? '#ef4444' : rl?.toUpperCase() === 'MEDIUM' ? '#f59e0b' : '#22c55e',
       text: `AI prediction: ${rl ?? 'UNKNOWN'} threat detected — ${fc ?? 'no flare'}`,
       time: threatTs || now,
       pulse: rl?.toUpperCase() === 'HIGH',
@@ -847,7 +850,7 @@ function buildFeedEntries({ threat, infra, helio, threatTs }) {
     })
     if (sc && sc !== 'NOMINAL') entries.push({
       id: 'threat-storm',
-      color: '#ffbf1f',
+      color: '#f59e0b',
       text: `Storm classified: ${sc}`,
       time: now,
     })
@@ -860,7 +863,7 @@ function buildFeedEntries({ threat, infra, helio, threatTs }) {
     if (hotRegions.length) {
       entries.push({
         id: 'grid-hot',
-        color: '#ff3b3b',
+        color: '#ef4444',
         text: `Grid alert: ${hotRegions.length} critical region${hotRegions.length > 1 ? 's' : ''} — ${hotRegions.map(r => r.region).slice(0, 2).join(', ')}`,
         time: now,
         pulse: true,
@@ -879,7 +882,7 @@ function buildFeedEntries({ threat, infra, helio, threatTs }) {
     const warned = (infra.aviation_alerts || []).filter(a => String(a.status || '').toUpperCase() !== 'NOMINAL')
     if (warned.length) entries.push({
       id: 'avi-warn',
-      color: '#ffbf1f',
+      color: '#f59e0b',
       text: `Aviation: ${warned.length} non-nominal corridor${warned.length > 1 ? 's' : ''} — ${warned.map(a => a.route_id).slice(0, 3).join(', ')}`,
       time: now,
     })
@@ -888,10 +891,10 @@ function buildFeedEntries({ threat, infra, helio, threatTs }) {
   // Satellite
   if (helio?.curated_top_10?.length || helio?.satellites?.length) {
     const sats = helio.curated_top_10 ?? helio.satellites ?? []
-    const high = sats.filter(s => (s.riskScore ?? s.risk_score ?? 0) >= 70)
+    const high = sats.filter(s => (s.riskScore ?? s.risk_score ?? 0) > 75)
     if (high.length) entries.push({
       id: 'sat-high',
-      color: '#ff3b3b',
+      color: '#ef4444',
       text: `Satellite threat: ${high.length} asset${high.length > 1 ? 's' : ''} at HIGH risk — ${high.slice(0,2).map(s => s.name ?? s.satellite_name ?? 'UNK').join(', ')}`,
       time: now,
       pulse: true,
@@ -911,7 +914,7 @@ function buildFeedEntries({ threat, infra, helio, threatTs }) {
   // System heartbeat (always shown)
   entries.push({
     id: 'sys-ok',
-    color: '#35f28c',
+    color: '#22c55e',
     text: 'All telemetry streams nominal — next scan in 60s',
     time: now,
     isCursor: true,

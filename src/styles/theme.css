@@ -1,30 +1,74 @@
 :root {
-  --bg0: #070812;
-  --bg1: #0b0d1c;
-  --panel: rgba(255, 255, 255, 0.06);
-  --panel2: rgba(255, 255, 255, 0.08);
-  --stroke: rgba(255, 255, 255, 0.12);
-  --text: rgba(255, 255, 255, 0.86);
-  --muted: rgba(255, 255, 255, 0.56);
-  --muted2: rgba(255, 255, 255, 0.42);
+  /* ── Mission Control design tokens (ui-ux-pro-max: Space Tech palette + Real-Time Monitoring style) ── */
+  --color-background: #0b0b10;
+  --color-surface: #13131a;
+  --color-card: #16161d;
+  --color-card-raised: #1c1c25;
+  --color-foreground: #f8fafc;
+  --color-muted-foreground: #94a3b8;
+  --color-subtle-foreground: #64748b;
+  --color-border: #262633;
+  --color-border-strong: #334155;
+  --color-accent: #3b82f6;          /* launch blue: actions, links, selection */
+  --color-accent-soft: #60a5fa;     /* accent on dark text / data highlights */
+  --color-on-accent: #ffffff;
+  --color-ring: #60a5fa;
+  --color-success: #22c55e;         /* nominal / low risk */
+  --color-warning: #f59e0b;         /* elevated / medium risk */
+  --color-danger: #ef4444;          /* critical / high risk */
+  --color-solar: #f97316;           /* the Sun itself (3D, flare visuals) */
 
-  --neonA: #7c3aed; /* purple */
-  --neonB: #3b82f6; /* blue */
-  --neonC: #22d3ee; /* cyan */
+  /* Spacing scale (4 px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
 
-  --risk-high: #ff3b3b;
-  --risk-med: #ffbf1f;
-  --risk-low: #35f28c;
+  /* Type scale */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
 
-  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 14px 30px rgba(0, 0, 0, 0.35);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --radius-lg: 22px;
-  --radius-md: 16px;
-  --radius-sm: 12px;
+  /* ── Legacy names, kept as aliases so existing styles follow the new palette ── */
+  --bg0: var(--color-background);
+  --bg1: var(--color-background);
+  --panel: rgba(22, 22, 29, 0.72);
+  --panel2: rgba(28, 28, 37, 0.78);
+  --stroke: var(--color-border);
+  --text: var(--color-foreground);
+  --muted: var(--color-muted-foreground);
+  --muted2: var(--color-subtle-foreground);
 
-  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --neonA: var(--color-accent);
+  --neonB: var(--color-accent);
+  --neonC: var(--color-accent-soft);
+
+  --risk-high: var(--color-danger);
+  --risk-med: var(--color-warning);
+  --risk-low: var(--color-success);
+
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  --font: "Fira Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  color-scheme: dark;
 }
 
 html,
@@ -35,10 +79,11 @@ body {
 body {
   margin: 0;
   font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
-  background: radial-gradient(1200px 700px at 65% 25%, rgba(124, 58, 237, 0.18), transparent 55%),
-    radial-gradient(900px 520px at 25% 10%, rgba(59, 130, 246, 0.18), transparent 55%),
-    linear-gradient(180deg, var(--bg0), var(--bg1));
+  background: var(--color-background);
   overflow-x: hidden;
 }
 
@@ -52,68 +97,49 @@ a {
 }
 
 ::selection {
-  background: rgba(124, 58, 237, 0.35);
+  background: rgba(59, 130, 246, 0.4);
 }
 
-/* Subtle animated noise + stars */
+/* Telemetry numbers: monospaced, tabular so live values don't jitter */
+.mono,
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Faint static starfield: space context without competing with data */
 .app-bg {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  background:
+    radial-gradient(1000px 600px at 70% -10%, rgba(59, 130, 246, 0.08), transparent 60%),
+    var(--color-background);
 }
 
 .app-bg::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 140px 140px;
-  opacity: 0.25;
-  filter: blur(0.2px);
-  animation: drift 24s linear infinite;
-}
-
-.app-bg::after {
-  content: "";
-  position: absolute;
-  inset: -200px;
-  background:
-    radial-gradient(600px 360px at 40% 20%, rgba(34, 211, 238, 0.16), transparent 60%),
-    radial-gradient(500px 340px at 80% 55%, rgba(124, 58, 237, 0.14), transparent 65%),
-    radial-gradient(420px 320px at 20% 80%, rgba(59, 130, 246, 0.12), transparent 70%);
-  animation: floaty 18s ease-in-out infinite;
-}
-
-@keyframes drift {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-120px, 80px, 0);
-  }
-}
-
-@keyframes floaty {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(0, 40px, 0) scale(1.02);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px);
+  background-size: 180px 180px, 110px 110px;
+  background-position: 0 0, 55px 70px;
+  opacity: 0.18;
 }
 
 .glass {
-  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  background: var(--panel);
   border: 1px solid var(--stroke);
   box-shadow: var(--shadow-md);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
+/* Formerly a blurred purple glow; now a crisp hairline highlight on the top edge */
 .neon-border {
   position: relative;
 }
@@ -121,39 +147,58 @@ a {
 .neon-border::before {
   content: "";
   position: absolute;
-  inset: -1px;
+  inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.65), rgba(59, 130, 246, 0.55), rgba(34, 211, 238, 0.35));
-  opacity: 0.55;
-  filter: blur(10px);
-  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%);
+  z-index: 0;
 }
 
 .btn {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-card-raised);
   color: var(--text);
-  padding: 10px 14px;
-  border-radius: 12px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: transform 150ms ease, background 150ms ease, border 150ms ease;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 
 .btn:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(34, 211, 238, 0.35);
+  background: #232330;
+  border-color: var(--color-accent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.btn-primary:hover {
+  background: #2563eb;
+  border-color: #2563eb;
 }
 
 .pill {
-  font-size: 12px;
+  font-size: var(--text-xs);
   padding: 6px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--color-border-strong);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--color-surface);
+  white-space: nowrap;
 }
 
 .pill-dot {
@@ -179,7 +224,7 @@ a {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(7, 8, 18, 0.55);
+  background: var(--color-background);
   border-radius: 8px;
 }
 
@@ -192,7 +237,7 @@ a {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(34, 211, 238, 0.45);
+  background: rgba(96, 165, 250, 0.5);
   background-clip: padding-box;
 }
 
@@ -202,19 +247,21 @@ a {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) rgba(7, 8, 18, 0.55);
+  scrollbar-color: rgba(255, 255, 255, 0.2) var(--color-background);
 }
 
 /* ── Accessible Keyboard Focus Rings ── */
 :focus-visible {
-  outline: 2px solid var(--neonC);
+  outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--neonC);
+input:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
 
@@ -230,3 +277,12 @@ input:focus-visible {
   }
 }
 
+
+/* Anything clickable shows a pointer */
+button:not(:disabled),
+[role="button"],
+summary,
+label[for],
+select {
+  cursor: pointer;
+}

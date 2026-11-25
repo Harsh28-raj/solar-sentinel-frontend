@@ -32,7 +32,7 @@ const baseOptions = {
       labels: { color: "rgba(255,255,255,0.72)" },
     },
     tooltip: {
-      backgroundColor: "rgba(10,12,25,0.92)",
+      backgroundColor: "rgba(19, 19, 26,0.92)",
       borderColor: "rgba(255,255,255,0.12)",
       borderWidth: 1,
       titleColor: "rgba(255,255,255,0.86)",
@@ -58,8 +58,8 @@ export function SolarWindLine({ labels, values }) {
       {
         label: "Solar wind speed (km/s)",
         data: values,
-        borderColor: "rgba(34,211,238,0.9)",
-        backgroundColor: "rgba(34,211,238,0.12)",
+        borderColor: "rgba(96, 165, 250,0.9)",
+        backgroundColor: "rgba(96, 165, 250,0.12)",
         fill: true,
         tension: 0.35,
         pointRadius: 2.5,
@@ -76,8 +76,8 @@ export function KpBar({ labels, values }) {
       {
         label: "Kp index",
         data: values,
-        backgroundColor: "rgba(124,58,237,0.55)",
-        borderColor: "rgba(124,58,237,0.9)",
+        backgroundColor: "rgba(59, 130, 246,0.55)",
+        borderColor: "rgba(59, 130, 246,0.9)",
         borderWidth: 1,
       },
     ],
@@ -100,14 +100,14 @@ export function RiskPie({ labels, values }) {
         label: "Distribution",
         data: values,
         backgroundColor: [
-          "rgba(53,242,140,0.7)",
-          "rgba(255,191,31,0.7)",
-          "rgba(255,59,59,0.7)",
+          "rgba(34, 197, 94,0.7)",
+          "rgba(245, 158, 11,0.7)",
+          "rgba(239, 68, 68,0.7)",
         ],
         borderColor: [
-          "rgba(53,242,140,1)",
-          "rgba(255,191,31,1)",
-          "rgba(255,59,59,1)",
+          "rgba(34, 197, 94,1)",
+          "rgba(245, 158, 11,1)",
+          "rgba(239, 68, 68,1)",
         ],
         borderWidth: 1,
       },
@@ -136,17 +136,17 @@ export function RiskBar({ names, scores }) {
         data: scores,
         backgroundColor: scores.map((s) =>
           s >= 70
-            ? "rgba(255,59,59,0.65)"
+            ? "rgba(239, 68, 68,0.65)"
             : s >= 50
-              ? "rgba(255,191,31,0.55)"
-              : "rgba(53,242,140,0.4)",
+              ? "rgba(245, 158, 11,0.55)"
+              : "rgba(34, 197, 94,0.4)",
         ),
         borderColor: scores.map((s) =>
           s >= 70
-            ? "rgba(255,59,59,1)"
+            ? "rgba(239, 68, 68,1)"
             : s >= 50
-              ? "rgba(255,191,31,1)"
-              : "rgba(53,242,140,1)",
+              ? "rgba(245, 158, 11,1)"
+              : "rgba(34, 197, 94,1)",
         ),
         borderWidth: 1,
       },

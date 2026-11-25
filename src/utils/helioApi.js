@@ -88,7 +88,7 @@ export function normalizeSatellite(raw, index = 0) {
     riskScore,
     risk_score: riskScore,
     level,
-    status: String(pickFirst(raw, ['status'], level === 'medium' ? 'Normal' : level)),
+    status: String(pickFirst(raw, ['status'], level === 'medium' ? 'Elevated' : level)),
     recommendation: String(pickFirst(raw, ['recommendation', 'rec', 'action', 'shielding_recommendation'], 'Nominal operations')),
     latitude: toNumber(pickFirst(raw, ['latitude', 'lat']), null),
     longitude: toNumber(pickFirst(raw, ['longitude', 'lon', 'lng']), null),
@@ -169,7 +169,7 @@ export function pickCuratedTop50Satellites(satellites) {
     .filter((s) => {
       const lvl = String(s.level || '').toLowerCase()
       const score = Number(s.riskScore ?? s.risk_score) || 0
-      return lvl === 'high' || score >= 70
+      return lvl === 'high' || score > 75
     })
     .sort((a, b) => (Number(b.riskScore ?? b.risk_score) || 0) - (Number(a.riskScore ?? a.risk_score) || 0))
 
@@ -177,7 +177,7 @@ export function pickCuratedTop50Satellites(satellites) {
     .filter((s) => {
       const lvl = String(s.level || '').toLowerCase()
       const score = Number(s.riskScore ?? s.risk_score) || 0
-      return (lvl === 'medium' || lvl === 'normal' || lvl === 'med') || (score >= 40 && score < 70)
+      return (lvl === 'medium' || lvl === 'normal' || lvl === 'med') || (score > 45 && score <= 75)
     })
     .sort((a, b) => (Number(b.riskScore ?? b.risk_score) || 0) - (Number(a.riskScore ?? a.risk_score) || 0))
 
@@ -185,7 +185,7 @@ export function pickCuratedTop50Satellites(satellites) {
     .filter((s) => {
       const lvl = String(s.level || '').toLowerCase()
       const score = Number(s.riskScore ?? s.risk_score) || 0
-      return lvl === 'low' || score < 40
+      return lvl === 'low' || score <= 45
     })
     .sort((a, b) => (Number(b.riskScore ?? b.risk_score) || 0) - (Number(a.riskScore ?? a.risk_score) || 0))
 

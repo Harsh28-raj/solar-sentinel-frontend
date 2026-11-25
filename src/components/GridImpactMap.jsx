@@ -4,12 +4,12 @@ import 'leaflet/dist/leaflet.css'
 import '../styles/map.css'
 
 function alertColor(level) {
-  if (!level) return '#35f28c'
+  if (!level) return '#22c55e'
   const v = String(level).toUpperCase()
-  if (v === 'RED' || v === 'CRITICAL') return '#ff3b3b'
+  if (v === 'RED' || v === 'CRITICAL') return '#ef4444'
   if (v === 'ORANGE') return '#ff7b22'
-  if (v === 'YELLOW' || v === 'WARNING') return '#ffbf1f'
-  return '#35f28c'
+  if (v === 'YELLOW' || v === 'WARNING') return '#f59e0b'
+  return '#22c55e'
 }
 
 function circleRadius(value) {
@@ -89,7 +89,7 @@ export default function GridImpactMap({ triggers = [], selectedTrigger = null, o
                     <div>
                       Risk Value: <strong>{p.value != null ? p.value : '—'}</strong>
                     </div>
-                    <div style={{ fontFamily: 'monospace', fontSize: 10, marginTop: 4, color: 'rgba(255,255,255,0.5)' }}>
+                    <div style={{ fontFamily: 'var(--mono)', fontSize: 10, marginTop: 4, color: 'rgba(255,255,255,0.5)' }}>
                       {Number(p.lat).toFixed(4)}° N, {Number(p.lng).toFixed(4)}° E
                     </div>
                   </div>

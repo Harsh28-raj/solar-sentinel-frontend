@@ -19,11 +19,11 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 20px;
-  background: rgba(5, 8, 20, 0.85);
+  background: rgba(19, 19, 26, 0.85);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 240, 255, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.2);
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), inset 0 0 16px rgba(0, 240, 255, 0.03);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), inset 0 0 16px rgba(96, 165, 250, 0.03);
   flex-wrap: wrap;
 }
 
@@ -32,24 +32,24 @@
   align-items: center;
   gap: 8px;
   color: var(--neonC);
-  font-family: var(--mono);
+  font-family: var(--font);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(0, 240, 255, 0.08);
-  border: 1px solid rgba(0, 240, 255, 0.3);
+  background: rgba(96, 165, 250, 0.08);
+  border: 1px solid rgba(96, 165, 250, 0.3);
   transition: all 180ms ease;
   cursor: pointer;
 }
 
 .dash-back-link:hover {
-  background: rgba(0, 240, 255, 0.2);
+  background: rgba(96, 165, 250, 0.2);
   border-color: var(--neonC);
   transform: translateX(-2px);
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+  box-shadow: 0 0 12px rgba(96, 165, 250, 0.25);
 }
 
 .dash-deck-title {
@@ -90,9 +90,9 @@
 }
 
 .dash-freshness-pill.stale {
-  border-color: rgba(255, 191, 31, 0.4);
-  background: rgba(255, 191, 31, 0.08);
-  color: #ffbf1f;
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.08);
+  color: #f59e0b;
 }
 
 .dash-sync-btn {
@@ -104,7 +104,7 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #cbd5e1;
-  font-family: var(--mono);
+  font-family: var(--font);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -112,7 +112,7 @@
 }
 
 .dash-sync-btn:hover:not(:disabled) {
-  background: rgba(0, 240, 255, 0.15);
+  background: rgba(96, 165, 250, 0.15);
   border-color: var(--neonC);
   color: #ffffff;
 }
@@ -135,7 +135,7 @@
   justify-content: space-between;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
-  background: rgba(8, 12, 28, 0.7);
+  background: rgba(19, 19, 26, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.08);
   transition: all 180ms ease;
   cursor: pointer;
@@ -144,7 +144,7 @@
 
 .dash-portal-chip:hover {
   background: rgba(12, 18, 42, 0.9);
-  border-color: rgba(0, 240, 255, 0.35);
+  border-color: rgba(96, 165, 250, 0.35);
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
@@ -164,18 +164,18 @@
 .dash-portal-sub {
   font-size: 11px;
   color: #94a3b8;
-  font-family: var(--mono);
+  font-family: var(--font);
 }
 
 .dash-portal-badge {
-  font-size: 10px;
-  font-family: var(--mono);
+  font-size: 11px;
+  font-family: var(--font);
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(0, 240, 255, 0.12);
+  background: rgba(96, 165, 250, 0.12);
   color: var(--neonC);
-  border: 1px solid rgba(0, 240, 255, 0.3);
+  border: 1px solid rgba(96, 165, 250, 0.3);
 }
 
 /* ── Compact Mission HUD Telemetry Strip ── */
@@ -198,7 +198,7 @@
 }
 
 .dash-hud-tile {
-  background: rgba(6, 10, 24, 0.85);
+  background: rgba(19, 19, 26, 0.85);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-sm);
@@ -219,12 +219,12 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--tile-accent, rgba(0, 240, 255, 0.5));
+  background: var(--tile-accent, rgba(96, 165, 250, 0.5));
   opacity: 0.8;
 }
 
 .dash-hud-tile:hover {
-  border-color: rgba(0, 240, 255, 0.3);
+  border-color: rgba(96, 165, 250, 0.3);
   transform: translateY(-1px);
 }
 
@@ -244,8 +244,8 @@
 }
 
 .dash-hud-tile-origin {
-  font-family: var(--mono);
-  font-size: 9px;
+  font-family: var(--font);
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 3px;
@@ -262,7 +262,7 @@
 }
 
 .dash-hud-tile-sub {
-  font-size: 10px;
+  font-size: 11px;
   color: #94a3b8;
   display: flex;
   align-items: center;
@@ -284,9 +284,9 @@
 
 /* ── Tactical Viewport Card ── */
 .dash-tactical-viewport {
-  background: rgba(5, 8, 20, 0.9);
+  background: rgba(19, 19, 26, 0.9);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 240, 255, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.2);
   border-radius: var(--radius-md);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
   overflow: hidden;
@@ -331,7 +331,7 @@
   border: none;
   background: transparent;
   color: #94a3b8;
-  font-family: var(--mono);
+  font-family: var(--font);
   font-size: 11px;
   font-weight: 600;
   padding: 5px 12px;
@@ -345,16 +345,16 @@
 }
 
 .dash-viewport-tab.active {
-  background: rgba(0, 240, 255, 0.16);
+  background: rgba(96, 165, 250, 0.16);
   color: var(--neonC);
-  border: 1px solid rgba(0, 240, 255, 0.35);
+  border: 1px solid rgba(96, 165, 250, 0.35);
 }
 
 .dash-viewport-stage {
   height: 420px;
   width: 100%;
   position: relative;
-  background: radial-gradient(circle at 50% 50%, rgba(9, 14, 34, 0.9) 0%, rgba(3, 4, 10, 0.98) 100%);
+  background: radial-gradient(circle at 50% 50%, rgba(19, 19, 26, 0.9) 0%, rgba(3, 4, 10, 0.98) 100%);
   overflow: hidden;
 }
 
@@ -385,7 +385,7 @@
 .dash-hud-corner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(0, 240, 255, 0.4);
+  border: 2px solid rgba(96, 165, 250, 0.4);
 }
 
 .dash-hud-corner.tl {
@@ -410,12 +410,12 @@
 
 .dash-viewport-status-tag {
   pointer-events: auto;
-  background: rgba(4, 7, 18, 0.85);
+  background: rgba(19, 19, 26, 0.85);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(0, 240, 255, 0.25);
+  border: 1px solid rgba(96, 165, 250, 0.25);
   border-radius: 6px;
   padding: 4px 10px;
-  font-family: var(--mono);
+  font-family: var(--font);
   font-size: 11px;
   color: var(--neonC);
   display: inline-flex;
@@ -432,12 +432,12 @@
   background: rgba(0, 0, 0, 0.35);
   font-size: 11px;
   color: #94a3b8;
-  font-family: var(--mono);
+  font-family: var(--font);
 }
 
 /* ── Satellite Analytical Table & Filters ── */
 .dash-panel {
-  background: rgba(6, 10, 24, 0.85);
+  background: rgba(19, 19, 26, 0.85);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
@@ -487,7 +487,7 @@
 
 .dash-search-input:focus {
   border-color: var(--neonC);
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.2);
 }
 
 .dash-filter-chips {
@@ -500,8 +500,8 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.04);
   color: #94a3b8;
-  font-family: var(--mono);
-  font-size: 10px;
+  font-family: var(--font);
+  font-size: 11px;
   padding: 4px 8px;
   border-radius: 6px;
   cursor: pointer;
@@ -514,7 +514,7 @@
 }
 
 .dash-filter-chip.active {
-  background: rgba(0, 240, 255, 0.15);
+  background: rgba(96, 165, 250, 0.15);
   border-color: var(--neonC);
   color: var(--neonC);
   font-weight: 700;
@@ -543,7 +543,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   position: sticky;
   top: 0;
-  background: rgba(6, 10, 24, 0.95);
+  background: rgba(19, 19, 26, 0.95);
   z-index: 2;
 }
 
@@ -569,22 +569,22 @@
 }
 
 .dash-sat-table tr:hover td {
-  background: rgba(0, 240, 255, 0.06);
-  border-color: rgba(0, 240, 255, 0.18);
+  background: rgba(96, 165, 250, 0.06);
+  border-color: rgba(96, 165, 250, 0.18);
   cursor: pointer;
 }
 
 .dash-sat-table tr.selected td {
-  background: rgba(0, 240, 255, 0.12);
-  border-color: rgba(0, 240, 255, 0.35);
+  background: rgba(96, 165, 250, 0.12);
+  border-color: rgba(96, 165, 250, 0.35);
 }
 
 /* ── Selected Satellite Details Drawer ── */
 .dash-sat-details-drawer {
   padding: 12px 16px;
   border-radius: var(--radius-sm);
-  background: rgba(0, 240, 255, 0.05);
-  border: 1px solid rgba(0, 240, 255, 0.25);
+  background: rgba(96, 165, 250, 0.05);
+  border: 1px solid rgba(96, 165, 250, 0.25);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -599,7 +599,7 @@
 }
 
 .dash-sat-details-label {
-  font-size: 10px;
+  font-size: 11px;
   color: #94a3b8;
   text-transform: uppercase;
 }
@@ -632,17 +632,17 @@
 }
 
 .dash-alert-card.critical {
-  border-color: rgba(255, 59, 59, 0.4);
-  background: rgba(255, 59, 59, 0.06);
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.06);
 }
 
 .dash-alert-card.warning {
-  border-color: rgba(255, 191, 31, 0.4);
-  background: rgba(255, 191, 31, 0.06);
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.06);
 }
 
 .dash-alert-card.nominal {
-  border-color: rgba(53, 242, 140, 0.2);
+  border-color: rgba(34, 197, 94, 0.2);
 }
 
 .dash-alert-top {
@@ -670,7 +670,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 11px;
   font-family: var(--mono);
   color: #94a3b8;
 }
@@ -704,7 +704,7 @@
 }
 
 .dash-grid-node-risk {
-  font-size: 10px;
+  font-size: 11px;
   font-family: var(--mono);
   color: #94a3b8;
 }
@@ -727,8 +727,8 @@
 .dash-error-state {
   padding: 14px 18px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 59, 59, 0.08);
-  border: 1px solid rgba(255, 59, 59, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.35);
   color: #ff8b8b;
   font-size: 12px;
   display: flex;

@@ -100,7 +100,7 @@ function PredictionResults({ prediction, source }) {
 
       {/* Main metric grid */}
       <div className="ai-result-grid">
-        <div className="ai-result-card" style={{ '--card-accent': 'rgba(34,211,238,0.45)' }}>
+        <div className="ai-result-card" style={{ '--card-accent': 'rgba(96, 165, 250,0.45)' }}>
           <span className="ai-result-label">AI Flare Estimate</span>
           <span className="ai-result-value" style={{
             color: prediction.riskLevel === 'HIGH'
@@ -114,7 +114,7 @@ function PredictionResults({ prediction, source }) {
           <span className="ai-result-sub">experimental</span>
         </div>
 
-        <div className="ai-result-card" style={{ '--card-accent': 'rgba(124,58,237,0.45)' }}>
+        <div className="ai-result-card" style={{ '--card-accent': 'rgba(59, 130, 246,0.45)' }}>
           <span className="ai-result-label">Predicted log flux</span>
           <span className="ai-result-value ai-flux-mono">
             {prediction.predictedLogFlux != null ? prediction.predictedLogFlux.toFixed(2) : '--'}
@@ -133,13 +133,13 @@ function PredictionResults({ prediction, source }) {
         </div>
 
         {prediction.measuredFlareClass ? (
-          <div className="ai-result-card" style={{ '--card-accent': 'rgba(53,242,140,0.45)' }}>
+          <div className="ai-result-card" style={{ '--card-accent': 'rgba(34, 197, 94,0.45)' }}>
             <span className="ai-result-label">NOAA Measured</span>
             <span className="ai-result-value ai-flux-mono">{prediction.measuredFlareClass}</span>
             <span className="ai-result-sub">GOES X-ray, live</span>
           </div>
         ) : (
-          <div className="ai-result-card" style={{ '--card-accent': 'rgba(34,211,238,0.35)' }}>
+          <div className="ai-result-card" style={{ '--card-accent': 'rgba(96, 165, 250,0.35)' }}>
             <span className="ai-result-label">Region</span>
             <span className="ai-result-value" style={{ fontSize: 14 }}>
               {prediction.anomaly?.regionName ?? 'Stable Matrix'}
@@ -257,7 +257,7 @@ export default function AIPredictionPanel() {
       maxHeight: '100%',
       paddingRight: 2,
       scrollbarWidth: 'thin',
-      scrollbarColor: 'rgba(34,211,238,0.18) transparent',
+      scrollbarColor: 'rgba(96, 165, 250,0.18) transparent',
     }}>
       {/* Header row */}
       <div className="ai-dashboard-header">

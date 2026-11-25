@@ -36,7 +36,7 @@ function Loading() {
               height: 30,
               borderRadius: 999,
               border: '2px solid rgba(255,255,255,0.18)',
-              borderTopColor: 'rgba(34,211,238,0.9)',
+              borderTopColor: 'rgba(96, 165, 250,0.9)',
               animation: 'spin 900ms linear infinite',
             }}
           />

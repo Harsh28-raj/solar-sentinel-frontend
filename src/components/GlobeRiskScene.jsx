@@ -547,13 +547,13 @@ export default function GlobeRiskScene({
             bottom: 16,
             left: 16,
             zIndex: 10,
-            background: 'rgba(5, 8, 22, 0.88)',
+            background: 'rgba(19, 19, 26, 0.88)',
             backdropFilter: 'blur(12px)',
-            border: '1px solid rgba(0, 240, 255, 0.35)',
+            border: '1px solid rgba(96, 165, 250, 0.35)',
             borderRadius: 12,
             padding: '12px 16px',
             maxWidth: 320,
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 240, 255, 0.15)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(96, 165, 250, 0.15)',
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
@@ -568,11 +568,11 @@ export default function GlobeRiskScene({
                   height: 8,
                   borderRadius: '50%',
                   background:
-                    (selectedSatellite.risk_score ?? selectedSatellite.riskScore) >= 70
-                      ? '#ff3b3b'
-                      : (selectedSatellite.risk_score ?? selectedSatellite.riskScore) >= 40
-                      ? '#ffbf1f'
-                      : '#35f28c',
+                    (selectedSatellite.risk_score ?? selectedSatellite.riskScore) > 75
+                      ? '#ef4444'
+                      : (selectedSatellite.risk_score ?? selectedSatellite.riskScore) > 45
+                      ? '#f59e0b'
+                      : '#22c55e',
                   boxShadow: '0 0 8px currentColor',
                 }}
               />
@@ -629,11 +629,11 @@ export default function GlobeRiskScene({
                   fontFamily: 'var(--mono)',
                   fontWeight: 700,
                   color:
-                    (selectedSatellite.risk_score ?? selectedSatellite.riskScore) >= 70
-                      ? '#ff3b3b'
-                      : (selectedSatellite.risk_score ?? selectedSatellite.riskScore) >= 40
-                      ? '#ffbf1f'
-                      : '#35f28c',
+                    (selectedSatellite.risk_score ?? selectedSatellite.riskScore) > 75
+                      ? '#ef4444'
+                      : (selectedSatellite.risk_score ?? selectedSatellite.riskScore) > 45
+                      ? '#f59e0b'
+                      : '#22c55e',
                 }}
               >
                 {Number(selectedSatellite.risk_score ?? selectedSatellite.riskScore ?? 0).toFixed(1)} / 100

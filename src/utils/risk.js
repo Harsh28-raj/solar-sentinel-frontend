@@ -1,6 +1,7 @@
 export function riskLevelFromScore(score) {
-  if (score >= 70) return 'high'
-  if (score >= 50) return 'medium'
+  // Same thresholds as the backend: CRITICAL > 75, WARNING > 45
+  if (score > 75) return 'high'
+  if (score > 45) return 'medium'
   return 'low'
 }
 
@@ -31,6 +32,6 @@ export function riskColorThree(level) {
 
 export function formatRiskLabel(level) {
   if (!level) return ''
-  if (level === 'medium') return 'Normal'
+  if (level === 'medium') return 'Elevated'
   return level[0].toUpperCase() + level.slice(1)
 }
