@@ -89,7 +89,7 @@ export default function GridImpactMap({ triggers = [], selectedTrigger = null, o
                     <div>
                       Risk Value: <strong>{p.value != null ? p.value : '—'}</strong>
                     </div>
-                    <div style={{ fontFamily: 'var(--mono)', fontSize: 10, marginTop: 4, color: 'rgba(255,255,255,0.5)' }}>
+                    <div style={{ fontFamily: 'var(--mono)', fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.5)' }}>
                       {Number(p.lat).toFixed(4)}° N, {Number(p.lng).toFixed(4)}° E
                     </div>
                   </div>

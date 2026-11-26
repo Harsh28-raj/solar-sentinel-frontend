@@ -27,6 +27,7 @@ import 'leaflet/dist/leaflet.css'
 import '../styles/map.css'
 import '../styles/earthThreat.css'
 import { FLARE_API_URL, MAGSTORM_API_URL, SATELLITE_API_URL } from '../config/api'
+import { severityColor, shortFlareClass } from '../utils/risk'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -207,8 +208,8 @@ function ImpactPath({ orbHex, etaLabel, loading = false }) {
             </span>
         }
         <span style={{ flex: 1, height: 1, background: `linear-gradient(90deg,${orbHex}44,transparent)`, borderRadius: 1 }} />
-        <span style={{ color: 'var(--muted)', fontSize: 10 }}>SUN</span>
-        <span style={{ color: 'var(--muted)', fontSize: 10 }}>EARTH</span>
+        <span style={{ color: 'var(--muted)', fontSize: 11 }}>SUN</span>
+        <span style={{ color: 'var(--muted)', fontSize: 11 }}>EARTH</span>
       </div>
 
       {/* SVG canvas */}
@@ -353,7 +354,7 @@ function ThreatHero({ data, infra, loading, error, onRefresh, ts }) {
     },
     {
       label: 'Flare Class',
-      value: anyData ? (flareClass || 'None') : null,
+      value: anyData ? (shortFlareClass(flareClass) || 'None') : null,
       unit: 'x-ray burst',
       color: '#f59e0b',
     },
@@ -553,7 +554,7 @@ function GridDefenceMap({ triggers, loading, error, sevColor }) {
                 }}>
                   <div style={{ fontWeight: 700, fontSize: 14, color: hex, marginBottom: 8 }}>{t.region}</div>
                   <div style={{
-                    display: 'inline-block', fontSize: 10, fontWeight: 750,
+                    display: 'inline-block', fontSize: 11, fontWeight: 750,
                     color: hex, background: `${hex}22`, padding: '2px 8px',
                     borderRadius: 999, border: `1px solid ${hex}44`, marginBottom: 8,
                   }}>{t.alert_level || 'OK'}</div>
@@ -768,7 +769,7 @@ function AviationCorridors({ alerts, loading, error }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function SpaceWeatherIntel({ meta, loading, error }) {
   const cards = [
-    { label: 'Flare Class',  value: meta?.flare_class  ?? '--', sub: 'X-ray burst classification', accent: '#f59e0b' },
+    { label: 'Flare Class',  value: shortFlareClass(meta?.flare_class)  ?? '--', sub: 'X-ray burst classification', accent: '#f59e0b' },
     { label: 'X-Ray Flux',   value: meta?.x_ray_flux  != null ? String(meta.x_ray_flux)  : '--', sub: 'W/m² (measured)', accent: 'var(--neonC)' },
     { label: 'Proton Flux',  value: meta?.proton_flux != null ? String(meta.proton_flux) : '--', sub: 'pfu at >10 MeV', accent: 'var(--neonB)' },
     {
@@ -939,13 +940,13 @@ function LiveFeed({ threat, infra, helio, threatTs, loading }) {
         <span className="etc-terminal-dot" style={{ background: '#ff5f57' }} />
         <span className="etc-terminal-dot" style={{ background: '#febc2e' }} />
         <span className="etc-terminal-dot" style={{ background: '#28c840' }} />
-        <span style={{ fontSize: 10, color: 'var(--muted)', fontFamily: 'var(--mono)', letterSpacing: '1px', marginLeft: 6 }}>
+        <span style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'var(--mono)', letterSpacing: '1px', marginLeft: 6 }}>
           LIVE ACTIVITY FEED — TELEMETRY STREAM
         </span>
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 5 }}>
           {loading && <span className="etc-spinner" style={{ width: 12, height: 12, borderWidth: 1.5 }} />}
           <Wifi size={10} color="var(--neonC)" strokeWidth={2} />
-          <span style={{ fontSize: 9, color: 'var(--neonC)', fontFamily: 'var(--mono)' }}>LIVE</span>
+          <span style={{ fontSize: 11, color: 'var(--neonC)', fontFamily: 'var(--mono)' }}>LIVE</span>
         </span>
       </div>
 
@@ -1047,7 +1048,7 @@ export default function AnalyticsPage() {
 
   const triggers  = infra?.grid_heatmap_triggers ?? []
   const aviAlerts = infra?.aviation_alerts       ?? []
-  const sevColor  = infra?.storm_metadata?.severity_color ?? null
+  const sevColor  = severityColor(infra?.storm_metadata?.severity_color)
 
   const rawSats   = helio?.curated_top_10 ?? helio?.top_10 ?? helio?.satellites ?? []
   const satellites = rawSats

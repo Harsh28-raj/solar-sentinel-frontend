@@ -206,7 +206,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
                     }}
                   >
                     <strong>{regionName}</strong>
-                    <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>
+                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>
                       {hasCoords && (numX > 0 || numY > 0)
                         ? `X: ${numX}% · Y: ${numY}%`
                         : isQuadValid
@@ -227,7 +227,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
               bottom: 8,
               left: '50%',
               transform: 'translateX(-50%)',
-              fontSize: 9,
+              fontSize: 11,
               fontFamily: 'var(--mono)',
               color: 'rgba(255, 200, 100, 0.7)',
               background: 'rgba(0,0,0,0.6)',

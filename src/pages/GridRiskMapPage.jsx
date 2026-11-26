@@ -8,6 +8,7 @@ import { useMagStormMode } from '../context/MagStormContext'
 import 'leaflet/dist/leaflet.css'
 import '../styles/map.css'
 import { MAGSTORM_API_URL } from '../config/api'
+import { severityColor } from '../utils/risk'
 
 /* ── helpers ── */
 function alertColor(level) {
@@ -77,7 +78,7 @@ function RegionDetailCard({ trigger }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 10 }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{trigger.region}</div>
         <span style={{
-          fontSize: 10, fontWeight: 750, fontFamily: 'var(--mono)',
+          fontSize: 11, fontWeight: 750, fontFamily: 'var(--mono)',
           color: col, background: badgeBg, padding: '3px 10px',
           borderRadius: 999, border: `1px solid ${col}55`,
           letterSpacing: '0.5px',
@@ -93,7 +94,7 @@ function RegionDetailCard({ trigger }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px', flex: 1 }}>
           {fields.map(f => (
             <div key={f.label}>
-              <div style={{ fontSize: 9, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--muted)', fontFamily: 'var(--mono)', marginBottom: 3 }}>
+              <div style={{ fontSize: 11, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--muted)', fontFamily: 'var(--mono)', marginBottom: 3 }}>
                 {f.label}
               </div>
               <div style={{ fontSize: 14, fontWeight: 650, fontFamily: 'var(--mono)', color: f.label === 'Alert Level' ? col : 'var(--text)' }}>
@@ -105,7 +106,7 @@ function RegionDetailCard({ trigger }) {
       </div>
 
       {/* Coords row */}
-      <div style={{ marginTop: 12, fontSize: 10, color: 'var(--muted2)', fontFamily: 'var(--mono)' }}>
+      <div style={{ marginTop: 12, fontSize: 11, color: 'var(--muted2)', fontFamily: 'var(--mono)' }}>
         Map coordinates: {Number(trigger.lat).toFixed(4)}° N, {Number(trigger.lng).toFixed(4)}° E
       </div>
     </Motion.div>
@@ -148,7 +149,7 @@ export default function GridRiskMapPage() {
   }, [mode, fetchData])
 
   const triggers       = data?.grid_heatmap_triggers ?? []
-  const sevColor       = data?.storm_metadata?.severity_color || null
+  const sevColor       = severityColor(data?.storm_metadata?.severity_color)
   const mapBorderColor = sevColor || 'rgba(255,255,255,0.12)'
 
   const handleSelectRegion = (t) => {
@@ -254,7 +255,7 @@ export default function GridRiskMapPage() {
                           }}>
                             <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8, color }}>{t.region}</div>
                             <div style={{
-                              display: 'inline-block', fontSize: 10, fontWeight: 750,
+                              display: 'inline-block', fontSize: 11, fontWeight: 750,
                               color, background: `${color}22`, padding: '2px 8px',
                               borderRadius: 999, border: `1px solid ${color}55`, marginBottom: 8,
                             }}>{t.alert_level || 'OK'}</div>
@@ -369,7 +370,7 @@ export default function GridRiskMapPage() {
                                   <span style={{ fontSize: 13, fontWeight: isSelected ? 650 : 400 }}>{t.region}</span>
                                 </div>
                                 <span style={{
-                                  fontSize: 9, fontWeight: 750, fontFamily: 'var(--mono)',
+                                  fontSize: 11, fontWeight: 750, fontFamily: 'var(--mono)',
                                   color: col, background: `${col}18`,
                                   padding: '2px 7px', borderRadius: 999, border: `1px solid ${col}44`,
                                   letterSpacing: '0.5px',

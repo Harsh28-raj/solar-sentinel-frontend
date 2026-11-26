@@ -10,6 +10,7 @@ import Sidebar from '../components/Sidebar'
 import { useMagStormMode } from '../context/MagStormContext'
 import MagStormLoader from '../components/MagStormLoader'
 import { MAGSTORM_API_URL } from '../config/api'
+import { severityColor, isSevereColor } from '../utils/risk'
 
 const API_URL = MAGSTORM_API_URL;
 
@@ -234,8 +235,8 @@ function EmergencyBanner({ stormClass, sevColor, etaSeconds, mode }) {
   const isSim = mode === 'simulation'
   const bannerColor = isSim
     ? '#ef4444'
-    : (sevColor && !/green|#22c55e|#00ff00/i.test(sevColor) ? sevColor : '#22c55e')
-  const isSevere = isSim || (sevColor && !/green|#22c55e|#00ff00/i.test(sevColor))
+    : (isSevereColor(sevColor) ? severityColor(sevColor) : '#22c55e')
+  const isSevere = isSim || isSevereColor(sevColor)
   // Backend sends "Nominal" (mixed case)
   const threatLabel = isSim
     ? 'CRITICAL EMERGENCY'
@@ -312,7 +313,7 @@ function EmergencyBanner({ stormClass, sevColor, etaSeconds, mode }) {
               borderLeft: i > 0 ? `1px solid ${bannerColor}44` : 'none',
             }}>
               <div style={{
-                fontSize: 10, color: '#cbd5e1', letterSpacing: '1px',
+                fontSize: 11, color: '#cbd5e1', letterSpacing: '1px',
                 textTransform: 'uppercase', marginBottom: 5, fontWeight: 650
               }}>
                 {label}
@@ -467,7 +468,7 @@ function DefconCard({ kpIndex, stormClass, mode }) {
                   {meta.label}
                 </div>
                 {isActive && (
-                  <div style={{ fontSize: 10, color: '#f1f5f9', marginTop: 2, fontWeight: 500 }}>
+                  <div style={{ fontSize: 11, color: '#f1f5f9', marginTop: 2, fontWeight: 500 }}>
                     {meta.desc}
                   </div>
                 )}
@@ -523,7 +524,7 @@ function MissionBrief({ data, mode }) {
 
   return (
     <div className="card glass neon-border" style={{ padding: '18px 20px' }}>
-      <div style={{ fontSize: 10, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ fontSize: 11, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
         <FileText size={12} color="currentColor" />
         Mission Brief
       </div>
@@ -588,7 +589,7 @@ function StormTimeline({ data }) {
 
   return (
     <div className="card glass neon-border" style={{ padding: '18px 20px' }}>
-      <div style={{ fontSize: 10, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ fontSize: 11, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
         <Activity size={12} color="currentColor" />
         Storm Operations Timeline
       </div>
@@ -643,7 +644,7 @@ function StormTimeline({ data }) {
                 <div style={{
                   padding: '2px 8px', borderRadius: 999, marginTop: 5,
                   background: 'rgba(96, 165, 250,0.15)', border: '1px solid rgba(96, 165, 250,0.4)',
-                  fontSize: 9, fontWeight: 750, fontFamily: 'var(--mono)',
+                  fontSize: 11, fontWeight: 750, fontFamily: 'var(--mono)',
                   color: '#60a5fa', letterSpacing: '1px',
                   animation: 'mgBlink 2s ease infinite', flexShrink: 0,
                 }}>
@@ -690,7 +691,7 @@ function ActionTerminal({ actions }) {
         <span style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'var(--mono)', letterSpacing: '0.5px' }}>
           — OPERATIONS FEED — AUTOMATED ACTIONS
         </span>
-        <span style={{ marginLeft: 'auto', fontSize: 10, color: 'rgba(255,255,255,0.3)', fontFamily: 'var(--mono)' }}>
+        <span style={{ marginLeft: 'auto', fontSize: 11, color: 'rgba(255,255,255,0.3)', fontFamily: 'var(--mono)' }}>
           {nowStr}
         </span>
       </div>
@@ -727,11 +728,11 @@ function ActionTerminal({ actions }) {
                   background: sev.dotColor, marginTop: 3, display: 'inline-block',
                   boxShadow: `0 0 5px ${sev.dotColor}88`,
                 }} />
-                <span style={{ color: 'rgba(255,255,255,0.3)', flexShrink: 0, fontSize: 10, paddingTop: 1 }}>
+                <span style={{ color: 'rgba(255,255,255,0.3)', flexShrink: 0, fontSize: 11, paddingTop: 1 }}>
                   [{String(i + 1).padStart(3, '0')}]
                 </span>
                 <span style={{ flex: 1, color: sev.color }}>{text}</span>
-                <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.2)', flexShrink: 0 }}>
+                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.2)', flexShrink: 0 }}>
                   {sev.label}
                 </span>
               </Motion.div>
@@ -756,7 +757,7 @@ function StatusBadge({ status }) {
       display: 'inline-flex', alignItems: 'center', gap: 5,
       padding: '3px 10px', borderRadius: 999,
       background: `${hex}18`, border: `1px solid ${hex}55`,
-      fontSize: 10, fontWeight: 750, fontFamily: 'var(--mono)',
+      fontSize: 11, fontWeight: 750, fontFamily: 'var(--mono)',
       color: hex, letterSpacing: '0.5px',
     }}>
       <span style={{
@@ -820,7 +821,7 @@ function AviationTable({ alerts }) {
             return (
               <button key={s} onClick={() => setFilter(s)} style={{
                 padding: '5px 10px', borderRadius: 6, cursor: 'pointer',
-                fontSize: 10, fontWeight: 750, letterSpacing: '0.5px',
+                fontSize: 11, fontWeight: 750, letterSpacing: '0.5px',
                 border: active ? `1px solid ${c}66` : '1px solid rgba(255,255,255,0.1)',
                 background: active ? `${c}18` : 'transparent',
                 color: active ? c : 'var(--muted)',
@@ -839,7 +840,7 @@ function AviationTable({ alerts }) {
               <tr>
                 {[['route_id','Route ID'],['status','Status'],['action','Action / Order']].map(([k, l]) => (
                   <th key={k} onClick={() => onSort(k)} style={{
-                    textAlign: 'left', fontSize: 10, color: 'var(--muted)', fontWeight: 600,
+                    textAlign: 'left', fontSize: 11, color: 'var(--muted)', fontWeight: 600,
                     padding: '4px 10px', cursor: 'pointer', userSelect: 'none',
                     letterSpacing: '1px', textTransform: 'uppercase', fontFamily: 'var(--mono)',
                   }}>
@@ -936,8 +937,11 @@ export default function MagStormDashboardPage() {
   /* derive theme accent from severity_color with high-luminance fallback */
   const accent     = mode === 'simulation'
     ? '#ef4444'
-    : (sevColor && !/green|#22c55e/i.test(sevColor) ? sevColor : '#22c55e')
-  const glowStyle  = { boxShadow: `0 0 32px ${accent}44, 0 0 8px ${accent}22` }
+    : (isSevereColor(sevColor) ? severityColor(sevColor) : '#22c55e')
+  // Calm: plain card shadow. Storm / simulation: a thin status-coloured ring, no neon bloom.
+  const glowStyle  = mode === 'simulation' || isSevereColor(sevColor)
+    ? { boxShadow: `0 0 0 1px ${accent}55, var(--shadow-md)` }
+    : { boxShadow: 'var(--shadow-md)' }
 
   /* derived threat / DEFCON values */
   const { level: threatLevel, color: threatColor } = getThreatLevel(kpIndex)
@@ -953,7 +957,7 @@ export default function MagStormDashboardPage() {
       {/* ── PREMIUM LOADER: shows until API loaded AND 2500ms startup complete ── */}
       <MagStormLoader visible={!startupComplete || !data} mode={mode} />
       <style>{`
-        @keyframes mgPulse    { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+        @keyframes mgPulse    { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.15)} }
         @keyframes mgSpin     { to{transform:rotate(360deg)} }
         @keyframes mgBlink    { 0%,100%{opacity:1} 50%{opacity:.3} }
         @keyframes scanSlide  { 0%{transform:translateX(-100%)} 100%{transform:translateX(250%)} }
@@ -993,11 +997,11 @@ export default function MagStormDashboardPage() {
                 {/* DEFCON header pill */}
                 {data && (
                   <div className="pill" style={{ border: `1px solid ${defconMeta.color}66` }}>
-                    <span style={{ fontSize: 10, color: 'var(--muted)', fontFamily: 'var(--mono)' }}>DEFCON</span>
+                    <span style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'var(--mono)' }}>DEFCON</span>
                     <span style={{ fontWeight: 750, fontFamily: 'var(--mono)', fontSize: 15, color: defconMeta.color }}>
                       {defconLevel}
                     </span>
-                    <span style={{ fontSize: 10, color: defconMeta.color, fontFamily: 'var(--mono)', letterSpacing: '0.5px' }}>
+                    <span style={{ fontSize: 11, color: defconMeta.color, fontFamily: 'var(--mono)', letterSpacing: '0.5px' }}>
                       {defconMeta.label}
                     </span>
                   </div>
@@ -1058,7 +1062,7 @@ export default function MagStormDashboardPage() {
                     <div className="subtle" style={{ fontSize: 12, marginTop: 8 }}>Auto-refresh every 30 seconds</div>
                     <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
                       <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', animation: 'mgPulse 2s ease-in-out infinite' }} />
-                      <span style={{ fontSize: 10, color: 'var(--muted)', fontFamily: 'var(--mono)', letterSpacing: '1px' }}>LIVE TELEMETRY FEED</span>
+                      <span style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'var(--mono)', letterSpacing: '1px' }}>LIVE TELEMETRY FEED</span>
                     </div>
                   </div>
 
@@ -1067,7 +1071,7 @@ export default function MagStormDashboardPage() {
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                       <h3 style={{ margin: 0 }}>Infrastructure Command Overview</h3>
                       <span style={{
-                        fontSize: 10, fontFamily: 'var(--mono)', letterSpacing: '1px',
+                        fontSize: 11, fontFamily: 'var(--mono)', letterSpacing: '1px',
                         color: defconMeta.color, padding: '3px 10px', borderRadius: 999,
                         border: `1px solid ${defconMeta.color}44`, background: `${defconMeta.color}11`,
                       }}>
@@ -1076,11 +1080,11 @@ export default function MagStormDashboardPage() {
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10 }}>
                       {[
-                        { label: 'Storm Class',     val: stormClass,            Icon: Sun,      color: '#f59e0b' },
+                        { label: 'Storm Class',     val: stormClass,            Icon: Sun,      color: accent },
                         { label: 'Threat Level',    val: threatLevel,           Icon: Zap,      color: threatColor },
                         { label: 'Grid Regions',    val: gridTriggers.length,   Icon: Activity, color: '#3b82f6' },
                         { label: 'Aviation Alerts', val: aviationAlerts.length, Icon: Plane,    color: '#60a5fa' },
-                        { label: 'Actions Queued',  val: autoActions.length,    Icon: Shield,   color: '#f59e0b' },
+                        { label: 'Actions Queued',  val: countMitigationActions(autoActions), Icon: Shield, color: countMitigationActions(autoActions) > 0 ? '#f59e0b' : 'var(--color-muted-foreground)' },
                       ].map((item) => (
                         <Motion.div
                           key={item.label}
@@ -1096,7 +1100,7 @@ export default function MagStormDashboardPage() {
                           <div style={{ display: 'flex', alignItems: 'center' }}>
                             <item.Icon size={16} color={item.color} strokeWidth={1.75} />
                           </div>
-                          <div style={{ fontSize: 10, color: 'var(--muted)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>{item.label}</div>
+                          <div style={{ fontSize: 11, color: 'var(--muted)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>{item.label}</div>
                           <div style={{ fontSize: 20, fontWeight: 750, fontFamily: 'var(--mono)', color: item.color }}>{item.val ?? '—'}</div>
                         </Motion.div>
                       ))}
@@ -1108,7 +1112,7 @@ export default function MagStormDashboardPage() {
                 <div className="card glass neon-border" style={{ marginBottom: 20, ...glowStyle }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                     <h3 style={{ margin: 0 }}>Automated Action Center</h3>
-                    <span style={{ fontSize: 10, fontFamily: 'var(--mono)', color: '#22c55e', letterSpacing: '1px' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: '#22c55e', letterSpacing: '1px' }}>
                       {autoActions.length} ENTRIES
                     </span>
                   </div>
@@ -1122,15 +1126,15 @@ export default function MagStormDashboardPage() {
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       {aviationAlerts.some(a => String(a.status).toUpperCase() !== 'NOMINAL') && (
                         <span style={{
-                          fontSize: 10, fontFamily: 'var(--mono)', letterSpacing: '1px',
+                          fontSize: 11, fontFamily: 'var(--mono)', letterSpacing: '1px',
                           color: '#ef4444', padding: '3px 8px', borderRadius: 999,
                           border: '1px solid rgba(239, 68, 68,0.4)', background: 'rgba(239, 68, 68,0.1)',
-                          animation: 'mgPulse 2s ease-in-out infinite',
+                          animation: 'mgBlink 2s ease-in-out infinite', whiteSpace: 'nowrap',
                         }}>
                           ALERTS ACTIVE
                         </span>
                       )}
-                      <span style={{ fontSize: 10, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
+                      <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
                         {aviationAlerts.length} ROUTES
                       </span>
                     </div>

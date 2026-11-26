@@ -552,16 +552,16 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                 borderBottom:'1px solid rgba(96, 165, 250,0.1)',
               }}>
                 <div style={{ display:'flex',gap:14,alignItems:'center' }}>
-                  <span style={{ fontSize:7.5,color:'rgba(96, 165, 250,0.42)',letterSpacing:'1.5px' }}>SYS: ONLINE</span>
-                  <span style={{ fontSize:7.5,color:'#22c55e',letterSpacing:'1.2px',animation:'ms-blink 2s ease-in-out infinite',display:'inline-flex',alignItems:'center',gap:4 }}>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.42)',letterSpacing:'1.5px' }}>SYS: ONLINE</span>
+                  <span style={{ fontSize: 11,color:'#22c55e',letterSpacing:'1.2px',animation:'ms-blink 2s ease-in-out infinite',display:'inline-flex',alignItems:'center',gap:4 }}>
                     <span style={{width:5,height:5,borderRadius:'50%',background:'#22c55e',display:'inline-block',boxShadow:'0 0 4px #22c55e'}}/>
                     TELEMETRY ACTIVE
                   </span>
-                  <span style={{ fontSize:7.5,color:'rgba(96, 165, 250,0.35)',letterSpacing:'1.2px' }}>DEFCON 4</span>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.35)',letterSpacing:'1.2px' }}>DEFCON: SYNCING</span>
                 </div>
                 <div style={{ display:'flex',gap:14 }}>
-                  <span style={{ fontSize:7.5,color:'rgba(245, 158, 11,0.65)',letterSpacing:'1px' }}>THREAT: ELEVATED</span>
-                  <span style={{ fontSize:7.5,color:'rgba(96, 165, 250,0.38)',letterSpacing:'1px' }}>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.5)',letterSpacing:'1px' }}>THREAT: ASSESSING</span>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.38)',letterSpacing:'1px' }}>
                     {new Date().toUTCString().slice(0,16).toUpperCase()} UTC
                   </span>
                 </div>
@@ -587,7 +587,7 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                     filter:'drop-shadow(0 0 24px rgba(96, 165, 250,0.40))',lineHeight:1.04,
                   }}>MAGSTORM SHIELD</h1>
                   <p style={{
-                    margin:'4px 0 0',fontSize:9,letterSpacing:'3px',
+                    margin:'4px 0 0',fontSize: 11,letterSpacing:'3px',
                     color:'rgba(96, 165, 250,0.58)',textTransform:'uppercase',
                   }}>
                     Space Weather Intelligence Platform · India Command Center
@@ -596,7 +596,7 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                 <div style={{
                   padding:'4px 12px',borderRadius:4,flexShrink:0,
                   border:'1px solid rgba(245, 158, 11,0.3)',background:'rgba(245, 158, 11,0.07)',
-                  fontSize:7.5,color:'#f59e0b',letterSpacing:'2px',
+                  fontSize: 11,color:'#f59e0b',letterSpacing:'2px',
                   animation:'ms-blink 2.8s ease-in-out infinite',
                 }}>
                   {mode.toUpperCase()} MODE
@@ -634,14 +634,14 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                   padding:'6px 12px',borderBottom:'1px solid rgba(96, 165, 250,0.08)',
                   background:'rgba(19, 19, 26,0.7)',flexShrink:0,
                 }}>
-                  <span style={{ fontSize:7.5,color:'rgba(96, 165, 250,0.55)',letterSpacing:'2px' }}>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.55)',letterSpacing:'2px' }}>
                     INDIA GEOSPATIAL INTELLIGENCE · ACTIVE
                   </span>
-                  <span style={{ fontSize:7.5,color:'#22c55e',letterSpacing:'1.5px',animation:'ms-blink 2.2s ease-in-out infinite',display:'inline-flex',alignItems:'center',gap:4 }}>
+                  <span style={{ fontSize: 11,color:'#22c55e',letterSpacing:'1.5px',animation:'ms-blink 2.2s ease-in-out infinite',display:'inline-flex',alignItems:'center',gap:4 }}>
                     <span style={{width:5,height:5,borderRadius:'50%',background:'#22c55e',display:'inline-block',boxShadow:'0 0 4px #22c55e'}}/>
                     RADAR SWEEP · 3.6s
                   </span>
-                  <span style={{ fontSize:7.5,color:'rgba(96, 165, 250,0.42)',letterSpacing:'1.5px' }}>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.42)',letterSpacing:'1.5px' }}>
                     2 SECTORS
                   </span>
                 </div>
@@ -667,13 +667,13 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                   padding:'5px 12px',borderTop:'1px solid rgba(96, 165, 250,0.08)',
                   background:'rgba(19, 19, 26,0.7)',flexShrink:0,
                 }}>
-                  <span style={{ fontSize:7,color:'rgba(96, 165, 250,0.38)',letterSpacing:'1px' }}>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.38)',letterSpacing:'1px' }}>
                     CYLINDRICAL · WGS-84 · PROJ:EQ-RECT
                   </span>
-                  <span style={{ fontSize:7,color:'rgba(96, 165, 250,0.38)',letterSpacing:'1px' }}>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.38)',letterSpacing:'1px' }}>
                     67°E – 97°E · 8°N – 36°N
                   </span>
-                  <span style={{ fontSize:7,color:'#22c55e',letterSpacing:'1px' }}>LIVE</span>
+                  <span style={{ fontSize: 11,color:'#22c55e',letterSpacing:'1px' }}>LIVE</span>
                 </div>
               </Motion.div>
 
@@ -696,8 +696,8 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                   display:'flex',justifyContent:'space-between',alignItems:'center',
                   paddingBottom:6,borderBottom:'1px solid rgba(96, 165, 250,0.1)',
                 }}>
-                  <span style={{ fontSize:7.5,color:'rgba(96, 165, 250,0.52)',letterSpacing:'2px' }}>SYSTEMS STATUS</span>
-                  <span style={{ fontSize:7.5,color:'#22c55e',letterSpacing:'1px',animation:'ms-blink 1.9s ease-in-out infinite',display:'inline-flex',alignItems:'center',gap:4 }}>
+                  <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.52)',letterSpacing:'2px' }}>SYSTEMS STATUS</span>
+                  <span style={{ fontSize: 11,color:'#22c55e',letterSpacing:'1px',animation:'ms-blink 1.9s ease-in-out infinite',display:'inline-flex',alignItems:'center',gap:4 }}>
                     <span style={{width:5,height:5,borderRadius:'50%',background:'#22c55e',display:'inline-block',boxShadow:'0 0 4px #22c55e'}}/>
                     ONLINE
                   </span>
@@ -732,10 +732,10 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                         }
                       </div>
                       <div style={{ flex:1,minWidth:0 }}>
-                        <div style={{ fontSize:8.5,color:item.color,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase' }}>
+                        <div style={{ fontSize: 11,color:item.color,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase' }}>
                           {item.label}
                         </div>
-                        <div style={{ fontSize:7.5,color:`${item.color}80`,marginTop:1,letterSpacing:'0.7px',textTransform:'uppercase' }}>
+                        <div style={{ fontSize: 11,color:`${item.color}80`,marginTop:1,letterSpacing:'0.7px',textTransform:'uppercase' }}>
                           {item.sub}
                         </div>
                       </div>
@@ -761,10 +761,10 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                     {['#ff5f57','#febc2e','#28c840'].map(c => (
                       <span key={c} style={{ width:6,height:6,borderRadius:'50%',background:c,display:'inline-block' }}/>
                     ))}
-                    <span style={{ fontSize:7,color:'rgba(96, 165, 250,0.4)',letterSpacing:'1.2px',marginLeft:4 }}>
+                    <span style={{ fontSize: 11,color:'rgba(96, 165, 250,0.4)',letterSpacing:'1.2px',marginLeft:4 }}>
                       TELEMETRY STREAM
                     </span>
-                    <span style={{ marginLeft:'auto',fontSize:7,color:'#22c55e',animation:'ms-blink 1.6s ease-in-out infinite',display:'inline-flex',alignItems:'center',gap:3 }}>
+                    <span style={{ marginLeft:'auto',fontSize: 11,color:'#22c55e',animation:'ms-blink 1.6s ease-in-out infinite',display:'inline-flex',alignItems:'center',gap:3 }}>
                       <span style={{width:4,height:4,borderRadius:'50%',background:'#22c55e',display:'inline-block'}}/>
                       REC
                     </span>
@@ -778,10 +778,10 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                       <Motion.div key={i}
                         initial={{ opacity:0 }} animate={{ opacity:1 }}
                         transition={{ delay:line.delay }}
-                        style={{ fontSize:8,color:line.color,letterSpacing:'0.4px',lineHeight:1.5,whiteSpace:'nowrap' }}
+                        style={{ fontSize: 11,color:line.color,letterSpacing:'0.4px',lineHeight:1.5,whiteSpace:'nowrap' }}
                       >{line.text}</Motion.div>
                     ))}
-                    <div style={{ fontSize:9,color:'#60a5fa',animation:'ms-blink 0.8s ease-in-out infinite',marginTop:2 }}>▌</div>
+                    <div style={{ fontSize: 11,color:'#60a5fa',animation:'ms-blink 0.8s ease-in-out infinite',marginTop:2 }}>▌</div>
                   </div>
                 </div>
 
@@ -802,7 +802,7 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                         background:row.color,boxShadow:`0 0 5px ${row.color}`,display:'inline-block',
                         animation:row.done?'none':'ms-pulse 1.4s ease-in-out infinite',
                       }}/>
-                      <span style={{ fontSize:7.5,color:row.color,letterSpacing:'1.4px',textTransform:'uppercase' }}>
+                      <span style={{ fontSize: 11,color:row.color,letterSpacing:'1.4px',textTransform:'uppercase' }}>
                         {row.text}
                         {!row.done && <span style={{ animation:'ms-blink 0.8s ease-in-out infinite',marginLeft:3 }}>▌</span>}
                       </span>
@@ -814,7 +814,7 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                 <Motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.4 }}>
                   <div style={{ display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:5 }}>
                     <span style={{
-                      fontSize:7.5,color:'rgba(96, 165, 250,0.6)',letterSpacing:'0.8px',
+                      fontSize: 11,color:'rgba(96, 165, 250,0.6)',letterSpacing:'0.8px',
                       textTransform:'uppercase',flex:1,marginRight:6,
                       overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',
                     }}>{progLabel}</span>
@@ -876,13 +876,13 @@ export default function MagStormLoader({ visible, mode = 'live' }) {
                       boxShadow:`0 0 4px ${item.color}`,display:'inline-block',
                       animation:item.color==='#f59e0b'?'ms-pulse 1.4s ease-in-out infinite':'none',
                     }}/>
-                    <span style={{ fontSize:7.5,color:'rgba(255,255,255,0.38)',letterSpacing:'0.8px' }}>{item.label}:</span>
-                    <span style={{ fontSize:7.5,color:item.color,letterSpacing:'0.8px',fontWeight:700 }}>{item.status}</span>
+                    <span style={{ fontSize: 11,color:'rgba(255,255,255,0.38)',letterSpacing:'0.8px' }}>{item.label}:</span>
+                    <span style={{ fontSize: 11,color:item.color,letterSpacing:'0.8px',fontWeight:700 }}>{item.status}</span>
                   </div>
                 ))}
               </div>
               <div style={{
-                fontSize:7.5,color:'rgba(96, 165, 250,0.32)',
+                fontSize: 11,color:'rgba(96, 165, 250,0.32)',
                 letterSpacing:'1.5px',textTransform:'uppercase',
                 animation:'ms-blink 2.5s ease-in-out infinite',
               }}>

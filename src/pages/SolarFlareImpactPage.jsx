@@ -25,6 +25,7 @@ import { fetchLivePrediction, fetchInfrastructureImpact } from '../utils/solarPr
 import { fetchFullHelioRisk, pickCuratedTop50Satellites } from '../utils/helioApi'
 import { FLARE_API_URL, MAGSTORM_API_URL, SATELLITE_API_URL } from '../config/api'
 import '../styles/flareImpact.css'
+import { shortFlareClass } from '../utils/risk'
 
 /* ── Helpers ── */
 function formatTimestamp(d) {
@@ -266,7 +267,7 @@ export default function SolarFlareImpactPage() {
                         </div>
                       </div>
                     </div>
-                    <span style={{ fontSize: 10, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
                       POST /predict-live
                     </span>
                   </div>
@@ -290,7 +291,7 @@ export default function SolarFlareImpactPage() {
                         </div>
                       </div>
                     </div>
-                    <span style={{ fontSize: 10, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
                       GET /infrastructure/impact
                     </span>
                   </div>
@@ -314,7 +315,7 @@ export default function SolarFlareImpactPage() {
                         </div>
                       </div>
                     </div>
-                    <span style={{ fontSize: 10, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
                       GET /helio-risk
                     </span>
                   </div>
@@ -402,7 +403,7 @@ export default function SolarFlareImpactPage() {
                                 : 'var(--risk-low)',
                           }}
                         >
-                          {flareData.flare_class || '—'}
+                          <span title={flareData.flare_class || undefined}>{shortFlareClass(flareData.flare_class) || '—'}</span>
                         </span>
                         <span className="sfi-metric-sub">Classification</span>
                       </div>
@@ -544,7 +545,7 @@ export default function SolarFlareImpactPage() {
                         </span>
                         <button
                           className="sfi-btn"
-                          style={{ padding: '4px 8px', fontSize: 10 }}
+                          style={{ padding: '4px 8px', fontSize: 11 }}
                           onClick={() => setGridSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
                         >
                           <ArrowUpDown size={10} />
@@ -671,7 +672,7 @@ export default function SolarFlareImpactPage() {
                           className="sfi-btn"
                           style={{
                             padding: '4px 10px',
-                            fontSize: 10,
+                            fontSize: 11,
                             background: aviationFilter === st ? 'rgba(96, 165, 250, 0.25)' : undefined,
                             borderColor: aviationFilter === st ? 'var(--neonC)' : undefined,
                           }}
@@ -784,7 +785,7 @@ export default function SolarFlareImpactPage() {
                         className="sfi-btn"
                         style={{
                           padding: '4px 10px',
-                          fontSize: 10,
+                          fontSize: 11,
                           background: satViewMode === 'curated' ? 'rgba(59, 130, 246, 0.25)' : undefined,
                           borderColor: satViewMode === 'curated' ? '#3b82f6' : undefined,
                         }}
@@ -796,7 +797,7 @@ export default function SolarFlareImpactPage() {
                         className="sfi-btn"
                         style={{
                           padding: '4px 10px',
-                          fontSize: 10,
+                          fontSize: 11,
                           background: satViewMode === 'all' ? 'rgba(59, 130, 246, 0.25)' : undefined,
                           borderColor: satViewMode === 'all' ? '#3b82f6' : undefined,
                         }}

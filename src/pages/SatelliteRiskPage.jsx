@@ -23,7 +23,7 @@ function SortHeader({ label, active, dir, onClick }) {
     <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={onClick}>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
         {label}
-        {active ? <span style={{ color: 'var(--neonC)', fontSize: 10 }}>{dir === 'asc' ? '▲' : '▼'}</span> : null}
+        {active ? <span style={{ color: 'var(--neonC)', fontSize: 11 }}>{dir === 'asc' ? '▲' : '▼'}</span> : null}
       </span>
     </th>
   )

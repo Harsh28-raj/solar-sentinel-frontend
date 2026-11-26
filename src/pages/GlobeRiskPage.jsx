@@ -230,7 +230,7 @@ export default function GlobeRiskPage() {
                   position: 'absolute',
                   left: 16,
                   bottom: 12,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontFamily: 'var(--mono)',
                   color: 'rgba(255, 255, 255, 0.45)',
                   pointerEvents: 'none',
@@ -242,7 +242,7 @@ export default function GlobeRiskPage() {
               >
                 <Info size={11} />
                 <span>
-                  Orbit rings are illustrative based on telemetry altitude & coordinates (API telemetry does not provide full TLE orbital elements).
+                  Satellite positions are computed live with SGP4 from CelesTrak TLEs. Orbit rings are illustrative.
                 </span>
               </div>
 

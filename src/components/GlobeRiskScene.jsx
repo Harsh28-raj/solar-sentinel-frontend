@@ -603,13 +603,13 @@ export default function GlobeRiskScene({
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 12px', fontSize: 11 }}>
             <div>
-              <span style={{ color: '#94a3b8', fontSize: 9, textTransform: 'uppercase' }}>Orbit</span>
+              <span style={{ color: '#94a3b8', fontSize: 11, textTransform: 'uppercase' }}>Orbit</span>
               <div style={{ color: 'var(--neonC)', fontFamily: 'var(--mono)', fontWeight: 600 }}>
                 {selectedSatellite.orbit || 'LEO'}
               </div>
             </div>
             <div>
-              <span style={{ color: '#94a3b8', fontSize: 9, textTransform: 'uppercase' }}>Altitude</span>
+              <span style={{ color: '#94a3b8', fontSize: 11, textTransform: 'uppercase' }}>Altitude</span>
               <div style={{ color: '#ffffff', fontFamily: 'var(--mono)', fontWeight: 600 }}>
                 {selectedSatellite.altitudeKm ?? selectedSatellite.alt
                   ? `${selectedSatellite.altitudeKm ?? selectedSatellite.alt} km`
@@ -617,13 +617,13 @@ export default function GlobeRiskScene({
               </div>
             </div>
             <div>
-              <span style={{ color: '#94a3b8', fontSize: 9, textTransform: 'uppercase' }}>Velocity</span>
+              <span style={{ color: '#94a3b8', fontSize: 11, textTransform: 'uppercase' }}>Velocity</span>
               <div style={{ color: '#ffffff', fontFamily: 'var(--mono)', fontWeight: 600 }}>
                 {selectedSatellite.velocityKms ? `${selectedSatellite.velocityKms} km/s` : '7.6 km/s'}
               </div>
             </div>
             <div>
-              <span style={{ color: '#94a3b8', fontSize: 9, textTransform: 'uppercase' }}>Risk Index</span>
+              <span style={{ color: '#94a3b8', fontSize: 11, textTransform: 'uppercase' }}>Risk Index</span>
               <div
                 style={{
                   fontFamily: 'var(--mono)',
@@ -643,7 +643,7 @@ export default function GlobeRiskScene({
 
           <div
             style={{
-              fontSize: 10,
+              fontSize: 11,
               color: '#cbd5e1',
               borderTop: '1px solid rgba(255, 255, 255, 0.08)',
               paddingTop: 6,

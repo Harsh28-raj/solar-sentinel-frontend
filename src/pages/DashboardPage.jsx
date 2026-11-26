@@ -37,6 +37,7 @@ import { useSolarPrediction } from '../context/SolarPredictionContext'
 import { useTelemetry } from '../context/TelemetryContext'
 import { fetchHelioRiskSatellites } from '../utils/helioApi'
 import '../styles/dashboard.css'
+import { shortFlareClass } from '../utils/risk'
 
 // ── Satellite Risk Mini Distribution Chart ───────────────────────────────────
 function SatRiskMiniChart({ satellites, selectedSat, onSelect }) {
@@ -88,7 +89,7 @@ function SatRiskMiniChart({ satellites, selectedSat, onSelect }) {
             {/* Orbit Pill */}
             <span
               style={{
-                fontSize: 9,
+                fontSize: 11,
                 fontFamily: 'var(--mono)',
                 padding: '1px 4px',
                 borderRadius: 3,
@@ -240,11 +241,12 @@ export default function DashboardPage() {
   // Derived DEFCON level based on Kp index
   const defconLevel = useMemo(() => {
     const kp = parseFloat(kpIndex)
-    if (!Number.isFinite(kp)) return 4
+    // Same steps as MagStorm Shield (NOAA G-scale: storms start at Kp 5)
+    if (!Number.isFinite(kp)) return null
     if (kp >= 8) return 1
-    if (kp >= 6) return 2
-    if (kp >= 4) return 3
-    if (kp >= 3) return 4
+    if (kp >= 7) return 2
+    if (kp >= 5) return 3
+    if (kp >= 4) return 4
     return 5
   }, [kpIndex])
 
@@ -339,7 +341,7 @@ export default function DashboardPage() {
                   <span
                     style={{
                       fontFamily: 'var(--mono)',
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: 700,
                       padding: '4px 8px',
                       borderRadius: 4,
@@ -399,7 +401,7 @@ export default function DashboardPage() {
                   <div className="dash-portal-sub">Tri-source ML & Grid Risk</div>
                 </div>
                 <span className="dash-portal-badge">
-                  {flareClass || (teleLoading ? 'Syncing…' : 'Nominal')}
+                  {shortFlareClass(flareClass) || (teleLoading ? 'Syncing…' : 'Nominal')}
                 </span>
               </Link>
 
@@ -418,8 +420,14 @@ export default function DashboardPage() {
                   <div className="dash-portal-name">MagStorm Shield</div>
                   <div className="dash-portal-sub">Planetary Defcon & ETA</div>
                 </div>
-                <span className="dash-portal-badge" style={{ color: '#f59e0b', borderColor: 'rgba(245, 158, 11, 0.3)' }}>
-                  DEFCON {defconLevel}
+                <span
+                  className="dash-portal-badge"
+                  style={(() => {
+                    const c = defconLevel == null ? 'var(--color-muted-foreground)' : defconLevel >= 5 ? '#22c55e' : defconLevel >= 4 ? '#f59e0b' : '#ef4444'
+                    return { color: c, borderColor: `color-mix(in srgb, ${c} 35%, transparent)` }
+                  })()}
+                >
+                  {defconLevel == null ? 'DEFCON —' : `DEFCON ${defconLevel}`}
                 </span>
               </Link>
 
@@ -479,7 +487,7 @@ export default function DashboardPage() {
                   <span className="dash-hud-tile-origin">AI MODEL</span>
                 </div>
                 <div className="dash-hud-tile-val" style={{ color: riskAccent }}>
-                  {prediction?.flareClass || prediction?.flare_class || flareClass || (teleLoading ? 'Syncing…' : 'Quiet')}
+                  {shortFlareClass(prediction?.flareClass || prediction?.flare_class || flareClass) || (teleLoading ? 'Syncing…' : 'Quiet')}
                 </div>
                 <div className="dash-hud-tile-sub">
                   <span>
@@ -611,7 +619,7 @@ export default function DashboardPage() {
 
                       <div className="dash-viewport-reticle">
                         <div className="dash-hud-corner bl" />
-                        <span style={{ fontSize: 9, fontFamily: 'var(--mono)', color: '#94a3b8' }}>
+                        <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: '#94a3b8' }}>
                           GRID: WGS-84 / SPHERICAL PROJECTION
                         </span>
                         <div className="dash-hud-corner br" />
