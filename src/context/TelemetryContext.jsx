@@ -64,6 +64,11 @@ export function TelemetryProvider({ children }) {
       }),
     ])
 
+    // A cancelled round (page left, or React StrictMode's double mount in dev) must not
+    // report an outage, and must not overwrite the result of a newer round.
+    if (signal?.aborted) return
+
+    const isCancel = (r) => r.status === 'rejected' && (r.reason?.name === 'AbortError' || r.reason?.name === 'CanceledError' || r.reason?.code === 'ERR_CANCELED')
     let errCount = 0
     let errMsgs = []
 
@@ -76,14 +81,14 @@ export function TelemetryProvider({ children }) {
 
     if (results[1].status === 'fulfilled') {
       writeSnapshot({ infra: results[1].value })
-    } else {
+    } else if (!isCancel(results[1])) {
       errCount++
       errMsgs.push('Infrastructure API offline')
     }
 
     if (results[2].status === 'fulfilled') {
       /* already applied */
-    } else {
+    } else if (!isCancel(results[2])) {
       errCount++
       errMsgs.push('Helio Risk API offline')
     }
