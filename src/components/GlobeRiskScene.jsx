@@ -7,6 +7,7 @@ import cloudsTexture from '../assets/textures/earth/clouds.png'
 import normalTexture from '../assets/textures/earth/normal.webp'
 import specularTexture from '../assets/textures/earth/specular.webp'
 import { riskColorThree } from '../utils/risk'
+import { attachCtrlZoom, useZoomHint, IS_MAC } from '../utils/ctrlZoom'
 
 const EARTH_RADIUS = 5.25
 const MARKER_REF_DISTANCE = 9 // larger = smaller markers; ~8-10 px on screen at any zoom
@@ -92,6 +93,11 @@ export default function GlobeRiskScene({
   const clickableRef = useRef([])
   const satObjectsRef = useRef([])
   const downPosRef = useRef({ x: 0, y: 0 })
+  const zoomHint = useZoomHint()
+  const showZoomHintRef = useRef(zoomHint.show)
+  useEffect(() => {
+    showZoomHintRef.current = zoomHint.show
+  }, [zoomHint.show])
 
   // Keep callback and selection refs up to date without triggering scene recreation
   const onSelectRef = useRef(onSelectSatellite)
@@ -155,6 +161,7 @@ export default function GlobeRiskScene({
     renderer.domElement.style.height = '100%'
 
     const controls = new OrbitControls(camera, renderer.domElement)
+    const detachCtrlZoom = attachCtrlZoom(renderer.domElement, controls, () => showZoomHintRef.current())
     controls.enableDamping = true
     controls.dampingFactor = 0.08
     controls.rotateSpeed = 0.62
@@ -462,6 +469,7 @@ export default function GlobeRiskScene({
 
     return () => {
       cancelAnimationFrame(rafRef.current)
+      detachCtrlZoom()
       renderer.domElement.removeEventListener('pointerdown', onPointerDown)
       renderer.domElement.removeEventListener('pointerup', onPointerUp)
       ro.disconnect()
@@ -546,6 +554,9 @@ export default function GlobeRiskScene({
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
       <div ref={mountRef} className={className} style={{ width: '100%', height: '100%' }} />
+      <div className={`zoom-hint${zoomHint.visible ? ' is-visible' : ''}`} aria-hidden>
+        Hold {IS_MAC ? '⌘' : 'Ctrl'} and scroll to zoom
+      </div>
 
       {/* Floating Tactical Telemetry HUD Card on Globe (only rendered when showOverlay is true to avoid duplicate overlays) */}
       {showOverlay && selectedSatellite && (

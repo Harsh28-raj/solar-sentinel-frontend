@@ -5,6 +5,7 @@ import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import Sun from './Sun'
 import EarthWithSatellites from './EarthWithSatellites'
 import SunActiveRegions from './SunActiveRegions'
+import { attachCtrlZoom, useZoomHint, IS_MAC } from '../utils/ctrlZoom'
 
 // Earth orbits at 11.5 units (+ its satellites); keep the whole orbit in frame.
 const ORBIT_EXTENT = 13.2
@@ -29,6 +30,13 @@ function FitOrbitToView() {
   return null
 }
 
+/** Ctrl + scroll zoom for the drei OrbitControls (registered with makeDefault). */
+function CtrlZoom({ onPlainWheel }) {
+  const { gl, controls } = useThree()
+  useEffect(() => attachCtrlZoom(gl.domElement, controls, onPlainWheel), [gl, controls, onPlainWheel])
+  return null
+}
+
 /**
  * SolarSystemScene.jsx
  * Accepts optional `predictionState` to drive Sun risk visuals.
@@ -42,8 +50,13 @@ function SolarSystemScene({ className, satellites = null, predictionState = null
     ? 1.8
     : 1.4
 
+  const zoomHint = useZoomHint()
+
   return (
     <div className={className} style={{ width: '100%', height: '100%', position: 'relative' }}>
+      <div className={`zoom-hint${zoomHint.visible ? ' is-visible' : ''}`} aria-hidden>
+        Hold {IS_MAC ? '⌘' : 'Ctrl'} and scroll to zoom
+      </div>
       <Canvas
         camera={{ position: [0, 5, 14], fov: 42, near: 0.1, far: 300 }}
         dpr={[1, 1.75]}
@@ -82,6 +95,7 @@ function SolarSystemScene({ className, satellites = null, predictionState = null
         </Suspense>
 
         <FitOrbitToView />
+        <CtrlZoom onPlainWheel={zoomHint.show} />
 
         <OrbitControls
           makeDefault

@@ -66,7 +66,7 @@ export default function SolarSystemPage() {
                     pointerEvents: 'none',
                   }}
                 >
-                  Drag to rotate · Scroll to zoom · Right drag to pan
+                  Drag to rotate · Ctrl + scroll to zoom · Right drag to pan
                 </div>
 
                 {/* Risk overlay badge when prediction is active */}

@@ -339,3 +339,23 @@
     display: none; /* phones keep the floating launcher */
   }
 }
+
+/* "Hold Ctrl and scroll to zoom" hint over 3D views */
+.zoom-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.zoom-hint.is-visible {
+  opacity: 1;
+}
