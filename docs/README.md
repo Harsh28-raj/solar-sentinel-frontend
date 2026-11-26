@@ -9,6 +9,7 @@
 | 5 | [Deployment](05-deployment.md) | deploy to Vercel, change environment variables, or roll back |
 | 6 | [Voice (ElevenLabs)](06-voice-elevenlabs.md) | work on the spoken briefing or storm alarms |
 | 7 | [Limitations & roadmap](07-limitations-roadmap.md) | pick the next task or prepare a demo |
+| 8 | [Sentinel assistant](08-chatbot.md) | work on the chatbot, its guardrails or prompt |
 | – | [Contributing](../CONTRIBUTING.md) | are about to open a pull request |
 
 The backend has its own docs: [solar-sentinel-backend/docs](https://github.com/Harsh28-raj/solar-sentinel-backend/tree/main/docs).

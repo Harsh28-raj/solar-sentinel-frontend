@@ -20,6 +20,7 @@ This repository is the **frontend** (React + Vite, deployed on Vercel). The APIs
 | Flare Impact | `/flare-impact` | AI estimate vs NOAA measured flare, location on the solar disc, combined impact |
 | Earth Threat Center | `/analytics` | One view combining all three backends |
 | Voice | every page | ElevenLabs spoken briefing and storm-change alarms |
+| Sentinel assistant | every page | Chatbot (Groq) that answers from live data, with prompt-injection guardrails |
 
 ## Architecture
 
@@ -74,6 +75,7 @@ With no configuration, the app uses the production APIs.
 | `VITE_SATELLITE_API_URL` | browser | `https://solar-sentinel-backend-2.onrender.com` |
 | `ELEVENLABS_API_KEY` | server only | none (voice falls back to alarm tones) |
 | `MAGSTORM_API_URL` | server only | `https://solar-sentinel-backend-1.onrender.com` |
+| `GROQ_API_KEY` | server only | none (assistant shows Offline) |
 
 `VITE_*` values are baked into the bundle at build time, so redeploy after changing them. **Never** give a secret a `VITE_` prefix.
 
@@ -106,6 +108,7 @@ With no configuration, the app uses the production APIs.
 | 5 | [Deployment](docs/05-deployment.md) | deploy to Vercel or change environment variables |
 | 6 | [Voice (ElevenLabs)](docs/06-voice-elevenlabs.md) | work on the spoken briefing or alarms |
 | 7 | [Limitations & roadmap](docs/07-limitations-roadmap.md) | pick the next task or prepare a demo |
+| 8 | [Sentinel assistant](docs/08-chatbot.md) | work on the chatbot, its guardrails or prompt |
 | – | [Contributing](CONTRIBUTING.md) | are about to open a pull request |
 
 Backend API reference: [solar-sentinel-backend/docs/API.md](https://github.com/Harsh28-raj/solar-sentinel-backend/blob/main/docs/API.md).
