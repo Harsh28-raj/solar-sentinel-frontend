@@ -1,6 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { MagStormProvider } from './context/MagStormContext'
 import { SolarPredictionProvider } from './context/SolarPredictionContext'
 import { TelemetryProvider } from './context/TelemetryContext'
@@ -55,10 +55,45 @@ function Loading() {
   )
 }
 
+// Page modules, also prefetched in the background so the first visit to any page is instant
+const PAGE_IMPORTS = [
+  () => import('./pages/DashboardPage'),
+  () => import('./pages/TodayPage'),
+  () => import('./pages/SciencePage'),
+  () => import('./pages/ReplayPage'),
+  () => import('./pages/MagStormDashboardPage'),
+  () => import('./pages/GridRiskMapPage'),
+  () => import('./pages/SatelliteRiskPage'),
+  () => import('./pages/SolarFlareImpactPage'),
+  () => import('./pages/AnalyticsPage'),
+  () => import('./pages/GlobeRiskPage'),
+  () => import('./pages/SolarSystemPage'),
+]
+
+function usePrefetchPages() {
+  useEffect(() => {
+    const conn = navigator.connection
+    if (conn?.saveData || /2g/.test(conn?.effectiveType || '')) return undefined // respect data saver / slow links
+    // timeout: pages with a running 3D scene are never fully idle
+    const idle = window.requestIdleCallback ? (cb) => window.requestIdleCallback(cb, { timeout: 1500 }) : (cb) => setTimeout(cb, 1500)
+    const cancel = window.cancelIdleCallback || clearTimeout
+    let i = 0
+    let handle
+    const next = () => {
+      if (i >= PAGE_IMPORTS.length) return
+      PAGE_IMPORTS[i++]().catch(() => {}).finally(() => (handle = idle(next)))
+    }
+    handle = idle(next)
+    return () => cancel(handle)
+  }, [])
+}
+
 export default function App() {
   const location = useLocation()
+  usePrefetchPages()
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="app-shell">
       <div className="app-bg" />
 
@@ -102,5 +137,6 @@ export default function App() {
       </MagStormProvider>
       </SolarPredictionProvider>
     </div>
+    </MotionConfig>
   )
 }
