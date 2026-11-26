@@ -328,3 +328,10 @@
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Pages with a sidebar show 'Ask Sentinel' inside it on desktop, so hide the floating copy there */
+@media (min-width: 981px) {
+  body:has(.sidebar) .chat-launcher {
+    display: none;
+  }
+}

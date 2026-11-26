@@ -297,3 +297,45 @@
     justify-content: flex-start;
   }
 }
+
+/* ── Sidebar: scroll when links don't fit (e.g. 150% zoom); Ask Sentinel lives at its foot ── */
+@media (min-width: 981px) {
+  .sidebar {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.sidebar-ask {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(59, 130, 246, 0.6);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  flex: 0 0 auto;
+  transition: background var(--duration-fast) ease;
+}
+
+.sidebar-ask:hover {
+  background: #2563eb;
+}
+
+/* Keep page content clear of the floating voice / chat buttons */
+.main {
+  padding-bottom: 96px;
+}
+
+@media (max-width: 980px) {
+  .sidebar-ask {
+    display: none; /* phones keep the floating launcher */
+  }
+}

@@ -1,4 +1,6 @@
 import { NavLink } from 'react-router-dom'
+import { MessageCircle } from 'lucide-react'
+import { openSentinel } from '../utils/spaceWeatherApi'
 import { useViewMode } from '../context/ViewModeContext'
 import { AlertBell } from './AlertCenter'
 import '../styles/alerts.css'
@@ -61,7 +63,10 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <div style={{ marginTop: 'auto' }} className="glass" />
+      <button type="button" className="sidebar-ask" onClick={() => openSentinel()}>
+        <MessageCircle size={16} aria-hidden />
+        <span>Ask Sentinel</span>
+      </button>
     </aside>
   )
 }
