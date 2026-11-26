@@ -1,0 +1,298 @@
+/* Live solar disk with NOAA active regions */
+
+.disk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .disk-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.disk-figure {
+  margin: 0;
+}
+
+.disk-frame {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: #000;
+  overflow: hidden;
+}
+
+.disk-image,
+.disk-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.disk-image {
+  object-fit: cover;
+}
+
+.disk-loading {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.35), rgba(249, 115, 22, 0.05) 70%);
+  animation: disk-breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes disk-breathe {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.disk-grid {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 0.002;
+  stroke-dasharray: 0.01 0.008;
+}
+
+.disk-grid.faint {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+.disk-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.disk-marker-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35), 0 0 12px var(--c);
+}
+
+.disk-marker.lvl-warning .disk-marker-ring,
+.disk-marker.lvl-critical .disk-marker-ring {
+  animation: disk-ping 1.6s ease-out infinite;
+}
+
+@keyframes disk-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent), 0 0 12px var(--c);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent, 0 0 12px var(--c);
+  }
+}
+
+.disk-marker-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.disk-marker.is-active .disk-marker-ring {
+  border-width: 3px;
+}
+
+.disk-compass {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.disk-compass.n {
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.disk-compass.e {
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.disk-compass.w {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.disk-figure figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: var(--text-xs);
+  color: var(--color-subtle-foreground);
+  text-align: center;
+}
+
+.disk-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.disk-panel {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.disk-panel h4 {
+  margin: 0 0 8px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted-foreground);
+}
+
+.disk-regions,
+.disk-flares {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.disk-regions li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: start;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-fast) ease;
+}
+
+.disk-regions li.is-active,
+.disk-regions li:hover {
+  background: var(--color-card-raised);
+}
+
+.disk-regions strong {
+  font-size: var(--text-sm);
+}
+
+.disk-regions .mono {
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}
+
+.disk-regions small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-subtle-foreground);
+}
+
+.disk-prob {
+  grid-column: 2;
+  font-size: 11px;
+  color: var(--color-accent-soft);
+}
+
+.disk-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+
+.disk-flares li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.disk-flares strong {
+  color: var(--color-foreground);
+}
+
+.disk-muted {
+  margin: 8px 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-subtle-foreground);
+  line-height: 1.5;
+}
+
+.disk-note {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--color-subtle-foreground);
+}
+
+/* Keep marker labels inside the disk frame near the limb */
+.disk-marker.edge-right .disk-marker-label {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.disk-marker.edge-left .disk-marker-label {
+  left: 0;
+  transform: none;
+}
+
+/* Labels on the 3D Sun (drei <Html>) */
+.sun-region-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--c);
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sun-region-label span {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.sun-regions-caption {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  right: 14px;
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+  pointer-events: none;
+}

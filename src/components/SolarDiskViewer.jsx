@@ -1,332 +1,148 @@
-import React, { useState } from 'react'
-import { motion as Motion, AnimatePresence } from 'framer-motion'
-import { Sun, AlertCircle, Target, Info, Crosshair } from 'lucide-react'
+import { useState } from 'react'
+import { motion as Motion } from 'framer-motion'
+import { Info, Sun } from 'lucide-react'
+import { REGION_COLORS, regionLevel, useSolarActivity } from '../utils/solarActivityApi'
+import { shortFlareClass } from '../utils/risk'
+import '../styles/disk.css'
 
-export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareClass }) {
-  const [showTooltip, setShowTooltip] = useState(true)
+function fmtTime(iso) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  return `${d.toISOString().slice(5, 10).replace('-', '/')} ${d.toISOString().slice(11, 16)} UTC`
+}
 
-  const regionName = anomalyLocalization?.region_name ?? 'Stable Matrix'
-  const quadrant = anomalyLocalization?.quadrant ?? 'None'
-  const rawX = anomalyLocalization?.x_coordinate_percent
-  const rawY = anomalyLocalization?.y_coordinate_percent
-
-  const hasCoords = rawX !== undefined && rawY !== undefined && rawX !== null && rawY !== null
-  const numX = hasCoords ? Number(rawX) : null
-  const numY = hasCoords ? Number(rawY) : null
-
-  const activeQuadKey = typeof quadrant === 'string' ? quadrant.trim().toUpperCase() : 'NONE'
-  const isQuadValid = ['NW', 'NE', 'SW', 'SE'].includes(activeQuadKey)
-  const isNamedAnomaly = regionName && regionName !== 'Stable Matrix' && regionName !== 'None'
-  const isClassAlert = (flareClass && flareClass !== 'Quiet' && flareClass !== 'Nominal' && flareClass !== '—') ||
-                       (riskLevel && riskLevel.toUpperCase() !== 'LOW')
-
-  const isActiveAnomaly = isNamedAnomaly || isQuadValid || isClassAlert || (hasCoords && ((numX ?? 0) > 0 || (numY ?? 0) > 0))
-
-  // Quadrant geometric centers (well clear of borders and corner tags)
-  const QUADRANT_CENTERS = {
-    NW: { x: 28, y: 28 },
-    NE: { x: 72, y: 28 },
-    SW: { x: 28, y: 72 },
-    SE: { x: 72, y: 72 },
-  }
-
-  // Determine display coordinates:
-  // If coordinates are explicitly given and not (0,0), clamp them inside [16%, 84%]
-  // If coordinates are (0,0) or missing but a quadrant is known, use the quadrant center
-  let targetX = 50
-  let targetY = 50
-
-  if (hasCoords && (numX > 0 || numY > 0)) {
-    targetX = numX
-    targetY = numY
-  } else if (isQuadValid && QUADRANT_CENTERS[activeQuadKey]) {
-    targetX = QUADRANT_CENTERS[activeQuadKey].x
-    targetY = QUADRANT_CENTERS[activeQuadKey].y
-  } else if (hasCoords) {
-    // Both are 0 and no known quadrant
-    targetX = 50
-    targetY = 50
-  }
-
-  // Clamp within solar disk container so reticle (38px + ping) is 100% inside the viewport
-  const displayX = Math.min(84, Math.max(16, targetX))
-  const displayY = Math.min(84, Math.max(16, targetY))
-
-  // Dynamic tooltip alignment so it never clips off-screen
-  const tooltipAbove = displayY >= 36
-  const tooltipAlign = displayX < 32 ? 'left' : displayX > 68 ? 'right' : 'center'
+/**
+ * Live solar disk: NASA SDO/HMI white-light image with NOAA active regions placed on
+ * the visible sunspots. Each region shows NOAA's flare counts and official C/M/X
+ * probabilities. The AI estimate (from a different SDO channel) is shown as text only.
+ */
+export default function SolarDiskViewer({ riskLevel, flareClass }) {
+  const { data, error } = useSolarActivity()
+  const [focus, setFocus] = useState(null)
+  const regions = (data?.regions ?? []).filter((r) => r.on_disk_in_image)
+  const cx = data?.image.disk_center[0] ?? 0.5
+  const cy = data?.image.disk_center[1] ?? 0.5
+  const R = data?.image.disk_radius ?? 0.47
 
   return (
-    <div className="sfi-solar-layout">
-      {/* ── Solar Disk Telemetry Coordinate Matrix ── */}
-      <div className="sfi-solar-viewport-card">
-        <div
-          className="sfi-solar-disk-wrap"
-          style={{
-            background: 'radial-gradient(circle at center, #1b120c 0%, #0c080e 65%, #05040a 100%)',
-            border: '1px solid rgba(255, 140, 0, 0.25)',
-            boxShadow: '0 0 35px rgba(255, 120, 0, 0.12), inset 0 0 30px rgba(0,0,0,0.8)',
-          }}
-          title="Solar Disk Coordinate Matrix (Plotted from API Telemetry)"
-        >
-          {/* Concentric Solar Radial Reference Rings */}
-          <div
-            style={{
-              position: 'absolute',
-              inset: '12%',
-              borderRadius: '50%',
-              border: '1px dashed rgba(255, 180, 50, 0.18)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              inset: '28%',
-              borderRadius: '50%',
-              border: '1px solid rgba(255, 180, 50, 0.12)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              inset: '42%',
-              borderRadius: '50%',
-              border: '1px dashed rgba(255, 180, 50, 0.2)',
-              pointerEvents: 'none',
-            }}
-          />
-
-          {/* Solar Equator & Meridian Crosshairs */}
-          <div className="sfi-solar-crosshair-h" />
-          <div className="sfi-solar-crosshair-v" />
-
-          {/* Center Solar Core Marker */}
-          <div
-            style={{
-              position: 'absolute',
-              left: '50%',
-              top: '50%',
-              transform: 'translate(-50%, -50%)',
-              width: 6,
-              height: 6,
-              borderRadius: '50%',
-              background: 'rgba(255, 200, 50, 0.4)',
-              pointerEvents: 'none',
-            }}
-          />
-
-          {/* Quadrant labels */}
-          <div
-            className={`sfi-quadrant-tag nw ${activeQuadKey === 'NW' ? 'active-quad' : ''}`}
-            style={{
-              borderColor: activeQuadKey === 'NW' ? 'var(--risk-high)' : 'rgba(255,255,255,0.15)',
-              color: activeQuadKey === 'NW' ? '#fff' : 'rgba(255,255,255,0.45)',
-              background: activeQuadKey === 'NW' ? 'rgba(239, 68, 68,0.35)' : 'rgba(0,0,0,0.6)',
-            }}
-          >
-            NW (Q2)
-          </div>
-          <div
-            className={`sfi-quadrant-tag ne ${activeQuadKey === 'NE' ? 'active-quad' : ''}`}
-            style={{
-              borderColor: activeQuadKey === 'NE' ? 'var(--risk-high)' : 'rgba(255,255,255,0.15)',
-              color: activeQuadKey === 'NE' ? '#fff' : 'rgba(255,255,255,0.45)',
-              background: activeQuadKey === 'NE' ? 'rgba(239, 68, 68,0.35)' : 'rgba(0,0,0,0.6)',
-            }}
-          >
-            NE (Q1)
-          </div>
-          <div
-            className={`sfi-quadrant-tag sw ${activeQuadKey === 'SW' ? 'active-quad' : ''}`}
-            style={{
-              borderColor: activeQuadKey === 'SW' ? 'var(--risk-high)' : 'rgba(255,255,255,0.15)',
-              color: activeQuadKey === 'SW' ? '#fff' : 'rgba(255,255,255,0.45)',
-              background: activeQuadKey === 'SW' ? 'rgba(239, 68, 68,0.35)' : 'rgba(0,0,0,0.6)',
-            }}
-          >
-            SW (Q3)
-          </div>
-          <div
-            className={`sfi-quadrant-tag se ${activeQuadKey === 'SE' ? 'active-quad' : ''}`}
-            style={{
-              borderColor: activeQuadKey === 'SE' ? 'var(--risk-high)' : 'rgba(255,255,255,0.15)',
-              color: activeQuadKey === 'SE' ? '#fff' : 'rgba(255,255,255,0.45)',
-              background: activeQuadKey === 'SE' ? 'rgba(239, 68, 68,0.35)' : 'rgba(0,0,0,0.6)',
-            }}
-          >
-            SE (Q4)
-          </div>
-
-          {/* Anomaly coordinate reticle marker */}
-          {(isActiveAnomaly || hasCoords) && (
-            <div
-              className="sfi-anomaly-reticle"
-              style={{
-                left: `${displayX}%`,
-                top: `${displayY}%`,
-              }}
-              onClick={() => setShowTooltip((s) => !s)}
-            >
-              <div
-                className="sfi-reticle-ring"
-                style={{
-                  borderColor: isActiveAnomaly ? '#ef4444' : 'var(--neonC)',
-                  boxShadow: isActiveAnomaly ? '0 0 16px #ef4444' : '0 0 14px var(--neonC)',
-                }}
-              />
-              {isActiveAnomaly && <div className="sfi-reticle-ping" />}
-              <div
-                className="sfi-reticle-center"
-                style={{
-                  background: isActiveAnomaly ? '#ef4444' : 'var(--neonC)',
-                  boxShadow: isActiveAnomaly ? '0 0 12px #ef4444' : '0 0 8px var(--neonC)',
-                }}
-              />
-
-              <AnimatePresence>
-                {showTooltip && (
-                  <Motion.div
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="sfi-reticle-tooltip"
-                    style={{
-                      borderColor: isActiveAnomaly ? '#ef4444' : 'var(--neonC)',
-                      boxShadow: isActiveAnomaly ? '0 4px 20px rgba(239, 68, 68, 0.4)' : '0 4px 18px rgba(96, 165, 250, 0.3)',
-                      ...(tooltipAbove
-                        ? { bottom: 'calc(100% + 10px)', top: 'auto' }
-                        : { top: 'calc(100% + 10px)', bottom: 'auto' }),
-                      ...(tooltipAlign === 'left'
-                        ? { left: 0, transform: 'none' }
-                        : tooltipAlign === 'right'
-                        ? { right: 0, left: 'auto', transform: 'none' }
-                        : { left: '50%', transform: 'translateX(-50%)' }),
-                    }}
-                  >
-                    <strong>{regionName}</strong>
-                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>
-                      {hasCoords && (numX > 0 || numY > 0)
-                        ? `X: ${numX}% · Y: ${numY}%`
-                        : isQuadValid
-                        ? `Quadrant: ${quadrant}`
-                        : `Coords: ${displayX}% / ${displayY}%`}
-                      {quadrant && quadrant !== 'None' && ` (${quadrant})`}
-                    </div>
-                  </Motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+    <div className="disk-layout">
+      <figure className="disk-figure">
+        <div className="disk-frame">
+          {data && <img className="disk-image" src={data.image.url} alt={`NASA SDO white-light image of the Sun, ${fmtTime(data.image.time)}`} loading="lazy" />}
+          {!data && !error && <div className="disk-loading" aria-hidden />}
+          {data && (
+            <svg className="disk-overlay" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden>
+              {/* heliographic grid: equator, central meridian, ±30° latitude */}
+              <ellipse cx={cx} cy={cy} rx={R} ry={R} className="disk-grid" />
+              <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} className="disk-grid" />
+              <line x1={cx} y1={cy - R} x2={cx} y2={cy + R} className="disk-grid" />
+              {[30, -30].map((lat) => {
+                const y = cy - R * Math.sin((lat * Math.PI) / 180)
+                const half = R * Math.cos((lat * Math.PI) / 180)
+                return <line key={lat} x1={cx - half} y1={y} x2={cx + half} y2={y} className="disk-grid faint" />
+              })}
+            </svg>
           )}
-
-          {/* Compass / Solar Disk Header Badge */}
-          <div
-            style={{
-              position: 'absolute',
-              bottom: 8,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              fontSize: 11,
-              fontFamily: 'var(--mono)',
-              color: 'rgba(255, 200, 100, 0.7)',
-              background: 'rgba(0,0,0,0.6)',
-              padding: '2px 8px',
-              borderRadius: 4,
-              border: '1px solid rgba(255, 180, 50, 0.2)',
-              pointerEvents: 'none',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            SOLAR COORDINATE SPACE (0-100%)
-          </div>
+          {regions.map((r, i) => {
+            const lvl = regionLevel(r)
+            const active = focus === r.region
+            return (
+              <Motion.button
+                key={r.region}
+                type="button"
+                className={`disk-marker lvl-${lvl}${active ? ' is-active' : ''}${r.image_x > 0.82 ? ' edge-right' : r.image_x < 0.18 ? ' edge-left' : ''}`}
+                style={{ left: `${r.image_x * 100}%`, top: `${r.image_y * 100}%`, '--c': REGION_COLORS[lvl] }}
+                initial={{ opacity: 0, scale: 0.4 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.1 + i * 0.08, duration: 0.3 }}
+                onMouseEnter={() => setFocus(r.region)}
+                onMouseLeave={() => setFocus(null)}
+                onFocus={() => setFocus(r.region)}
+                onBlur={() => setFocus(null)}
+                aria-label={`Active region ${r.region} at ${r.location_reported}. NOAA flare probability C ${r.probability.C}%, M ${r.probability.M}%, X ${r.probability.X}%`}
+              >
+                <span className="disk-marker-ring" />
+                <span className="disk-marker-label">AR {r.region}</span>
+              </Motion.button>
+            )
+          })}
+          <span className="disk-compass n">N</span>
+          <span className="disk-compass e">E</span>
+          <span className="disk-compass w">W</span>
         </div>
+        <figcaption>
+          {data ? (
+            <>
+              <Sun size={12} aria-hidden /> {data.image.source} · {fmtTime(data.image.time)} · regions: NOAA SWPC
+            </>
+          ) : error ? (
+            error
+          ) : (
+            'Loading the live Sun…'
+          )}
+        </figcaption>
+      </figure>
 
-        {/* Distinct Solar vs Earth disclaimer & API data note */}
-        <div className="sfi-coord-disclaimer">
-          <Info size={14} style={{ flexShrink: 0 }} />
-          <span>
-            <strong>API Data Notice:</strong> The flare prediction endpoint returns numerical region coordinates and quadrants (not an image stream). Plotted above in Solar Disk coordinate space; distinct from Earth terrestrial coordinates.
-          </span>
-        </div>
-      </div>
+      <div className="disk-side">
+        <section className="disk-panel">
+          <h4>Active regions on the disk</h4>
+          {data && regions.length === 0 && <p className="disk-muted">No numbered active regions on the visible disk right now.</p>}
+          <ul className="disk-regions">
+            {regions.map((r) => {
+              const lvl = regionLevel(r)
+              return (
+                <li
+                  key={r.region}
+                  className={focus === r.region ? 'is-active' : undefined}
+                  onMouseEnter={() => setFocus(r.region)}
+                  onMouseLeave={() => setFocus(null)}
+                >
+                  <span className="disk-dot" style={{ background: REGION_COLORS[lvl] }} />
+                  <div>
+                    <strong>AR {r.region}</strong> <span className="mono">{r.location_reported}</span>
+                    <small>
+                      {r.number_spots ?? 0} spot{r.number_spots === 1 ? '' : 's'} · {r.area_millionths ?? 0} MSH
+                      {r.mag_class ? ` · ${r.mag_class}` : ''}
+                      {r.flares_today.M || r.flares_today.X ? ` · flares today: ${r.flares_today.M}M ${r.flares_today.X}X` : r.flares_today.C ? ` · ${r.flares_today.C} C-flares today` : ''}
+                    </small>
+                  </div>
+                  <span className="disk-prob mono" title="NOAA official flare probability, next 24 h">
+                    C {r.probability.C}% · M {r.probability.M}% · X {r.probability.X}%
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
 
-      {/* ── Text Anomaly Details ── */}
-      <div className="sfi-anomaly-details">
-        <div className="sfi-detail-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Crosshair size={16} color="var(--neonC)" />
-            <h4 style={{ margin: 0, fontSize: 14, fontWeight: 750, color: '#fff' }}>
-              Anomaly Localization Telemetry
-            </h4>
-          </div>
+        <section className="disk-panel">
+          <h4>Flares (NOAA GOES)</h4>
+          <ul className="disk-flares">
+            {(data?.flares_24h ?? []).slice(0, 5).map((f) => (
+              <li key={f.peak_time}>
+                <strong className="mono">{f.class}</strong>
+                <span>{fmtTime(f.peak_time)}</span>
+              </li>
+            ))}
+            {data && data.flares_24h.length === 0 && <li className="disk-muted">No flares in the last 24 h.</li>}
+          </ul>
+          {data?.strongest_flare_7d && (
+            <p className="disk-muted">
+              Strongest in 7 days: <strong className="mono">{data.strongest_flare_7d.class}</strong> at {fmtTime(data.strongest_flare_7d.peak_time)}
+            </p>
+          )}
+          {flareClass && (
+            <p className="disk-muted">
+              AI estimate (experimental): <strong>{shortFlareClass(flareClass)}</strong>
+              {riskLevel ? ` · ${String(riskLevel).toLowerCase()} risk` : ''}
+            </p>
+          )}
+        </section>
 
-          <div className="sfi-detail-row">
-            <span className="sfi-detail-k">Region Name</span>
-            <span className="sfi-detail-v">{regionName}</span>
-          </div>
-
-          <div className="sfi-detail-row">
-            <span className="sfi-detail-k">Quadrant</span>
-            <span
-              className="sfi-detail-v"
-              style={{
-                color: isActiveAnomaly ? 'var(--risk-med)' : 'var(--neonC)',
-              }}
-            >
-              {quadrant}
-            </span>
-          </div>
-
-          <div className="sfi-detail-row">
-            <span className="sfi-detail-k">X Coordinate</span>
-            <span className="sfi-detail-v">
-              {rawX !== undefined && rawX !== null ? `${rawX}%` : '—'}
-            </span>
-          </div>
-
-          <div className="sfi-detail-row">
-            <span className="sfi-detail-k">Y Coordinate</span>
-            <span className="sfi-detail-v">
-              {rawY !== undefined && rawY !== null ? `${rawY}%` : '—'}
-            </span>
-          </div>
-
-          <div className="sfi-detail-row">
-            <span className="sfi-detail-k">Surface Status</span>
-            <span
-              className="sfi-detail-v"
-              style={{
-                color: isActiveAnomaly ? 'var(--risk-high)' : 'var(--risk-low)',
-              }}
-            >
-              {isActiveAnomaly ? 'Active Solar Perturbation' : 'Quiet Solar Surface (Baseline)'}
-            </span>
-          </div>
-        </div>
-
-        <div className="sfi-detail-card" style={{ background: 'rgba(255,255,255,0.02)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sun size={15} color="#f59e0b" />
-            <span style={{ fontSize: 12, fontWeight: 650, color: 'var(--text)' }}>
-              Solar Flare AI Model Localization
-            </span>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
-            {isActiveAnomaly ? (
-              <>
-                Neural prediction identifies magnetic energy elevation in{' '}
-                <strong style={{ color: '#fff' }}>{regionName}</strong> in quadrant{' '}
-                <strong style={{ color: '#fff' }}>{quadrant}</strong>
-                {hasCoords && (numX > 0 || numY > 0) ? ` at (${numX}%, ${numY}%)` : ''}.
-              </>
-            ) : (
-              <>
-                Coronal flux telemetry exhibits baseline levels with no localized high-energy flaring anomalies. Current quadrant status: <strong style={{ color: '#fff' }}>{quadrant}</strong>.
-              </>
-            )}
-          </div>
-        </div>
+        <p className="disk-note">
+          <Info size={12} aria-hidden /> Markers are NOAA active regions, where flares erupt, placed on NASA's latest sunspot image.
+          NOAA's flare list gives class and time but not position.
+        </p>
       </div>
     </div>
   )
