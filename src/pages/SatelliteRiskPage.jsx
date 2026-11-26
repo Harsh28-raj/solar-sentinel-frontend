@@ -23,7 +23,7 @@ function SortHeader({ label, active, dir, onClick }) {
     <th style={{ cursor: 'pointer', userSelect: 'none' }} onClick={onClick}>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
         {label}
-        {active ? <span style={{ color: 'var(--neonC)', fontSize: 10 }}>{dir === 'asc' ? '▲' : '▼'}</span> : null}
+        {active ? <span style={{ color: 'var(--neonC)', fontSize: 11 }}>{dir === 'asc' ? '▲' : '▼'}</span> : null}
       </span>
     </th>
   )
@@ -136,7 +136,7 @@ export default function SatelliteRiskPage() {
 
           <main className="main">
             <Topbar
-              title="HelioScar — Satellite Risk & Directives"
+              title="HelioStar — Satellite Risk & Directives"
               subtitle="Orbital fleet radiation scoring, risk ranking, and operational shielding recommendations"
             />
 
@@ -152,7 +152,7 @@ export default function SatelliteRiskPage() {
                       style={{
                         padding: '4px 10px',
                         fontSize: 11,
-                        background: viewMode === 'curated' ? 'rgba(34,211,238,0.25)' : 'transparent',
+                        background: viewMode === 'curated' ? 'rgba(96, 165, 250,0.25)' : 'transparent',
                         borderColor: viewMode === 'curated' ? 'var(--neonC)' : 'transparent',
                         color: viewMode === 'curated' ? '#fff' : 'var(--muted)',
                       }}
@@ -165,7 +165,7 @@ export default function SatelliteRiskPage() {
                       style={{
                         padding: '4px 10px',
                         fontSize: 11,
-                        background: viewMode === 'all' ? 'rgba(34,211,238,0.25)' : 'transparent',
+                        background: viewMode === 'all' ? 'rgba(96, 165, 250,0.25)' : 'transparent',
                         borderColor: viewMode === 'all' ? 'var(--neonC)' : 'transparent',
                         color: viewMode === 'all' ? '#fff' : 'var(--muted)',
                       }}
@@ -299,9 +299,9 @@ export default function SatelliteRiskPage() {
                                 <span
                                   style={{
                                     color:
-                                      score >= 70
+                                      score > 75
                                         ? 'var(--risk-high)'
-                                        : score >= 50
+                                        : score > 45
                                         ? 'var(--risk-med)'
                                         : 'var(--risk-low)',
                                   }}
@@ -365,7 +365,7 @@ export default function SatelliteRiskPage() {
                 </div>
 
                 <div className="subtle" style={{ fontSize: 12, marginTop: 12 }}>
-                  Scores ≥ 70 reflect critical vulnerability (red), 50–69 elevated (yellow), &lt; 50 nominal (green).
+                  Scores above 75 are critical (red), 46–75 elevated (amber), 45 and below nominal (green). Same thresholds as the backend.
                 </div>
               </div>
             </section>

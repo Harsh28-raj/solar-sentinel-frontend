@@ -25,6 +25,7 @@ import { fetchLivePrediction, fetchInfrastructureImpact } from '../utils/solarPr
 import { fetchFullHelioRisk, pickCuratedTop50Satellites } from '../utils/helioApi'
 import { FLARE_API_URL, MAGSTORM_API_URL, SATELLITE_API_URL } from '../config/api'
 import '../styles/flareImpact.css'
+import { shortFlareClass } from '../utils/risk'
 
 /* ── Helpers ── */
 function formatTimestamp(d) {
@@ -266,7 +267,7 @@ export default function SolarFlareImpactPage() {
                         </div>
                       </div>
                     </div>
-                    <span style={{ fontSize: 10, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
                       POST /predict-live
                     </span>
                   </div>
@@ -290,7 +291,7 @@ export default function SolarFlareImpactPage() {
                         </div>
                       </div>
                     </div>
-                    <span style={{ fontSize: 10, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
                       GET /infrastructure/impact
                     </span>
                   </div>
@@ -314,7 +315,7 @@ export default function SolarFlareImpactPage() {
                         </div>
                       </div>
                     </div>
-                    <span style={{ fontSize: 10, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--muted)' }}>
                       GET /helio-risk
                     </span>
                   </div>
@@ -327,7 +328,7 @@ export default function SolarFlareImpactPage() {
               <section className="sfi-section-card glass neon-border">
                 <div className="sfi-section-header">
                   <div className="sfi-section-title-group">
-                    <div className="sfi-section-icon" style={{ color: '#ffbf1f', borderColor: 'rgba(255, 191, 31, 0.3)' }}>
+                    <div className="sfi-section-icon" style={{ color: '#f59e0b', borderColor: 'rgba(245, 158, 11, 0.3)' }}>
                       <Sun size={20} />
                     </div>
                     <div>
@@ -402,7 +403,7 @@ export default function SolarFlareImpactPage() {
                                 : 'var(--risk-low)',
                           }}
                         >
-                          {flareData.flare_class || '—'}
+                          <span title={flareData.flare_class || undefined}>{shortFlareClass(flareData.flare_class) || '—'}</span>
                         </span>
                         <span className="sfi-metric-sub">Classification</span>
                       </div>
@@ -440,7 +441,7 @@ export default function SolarFlareImpactPage() {
                       </div>
 
                       {/* Real Space Flux */}
-                      <div className="sfi-metric-card" style={{ borderLeft: '3px solid #ec4899' }}>
+                      <div className="sfi-metric-card" style={{ borderLeft: '3px solid #3b82f6' }}>
                         <span className="sfi-metric-label">Real Space Flux</span>
                         <span className="sfi-metric-value" style={{ fontSize: 16 }}>
                           {flareData.real_space_flux != null
@@ -477,7 +478,7 @@ export default function SolarFlareImpactPage() {
               <section className="sfi-section-card glass neon-border">
                 <div className="sfi-section-header">
                   <div className="sfi-section-title-group">
-                    <div className="sfi-section-icon" style={{ color: '#35f28c', borderColor: 'rgba(53, 242, 140, 0.3)' }}>
+                    <div className="sfi-section-icon" style={{ color: '#22c55e', borderColor: 'rgba(34, 197, 94, 0.3)' }}>
                       <Zap size={20} />
                     </div>
                     <div>
@@ -544,7 +545,7 @@ export default function SolarFlareImpactPage() {
                         </span>
                         <button
                           className="sfi-btn"
-                          style={{ padding: '4px 8px', fontSize: 10 }}
+                          style={{ padding: '4px 8px', fontSize: 11 }}
                           onClick={() => setGridSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
                         >
                           <ArrowUpDown size={10} />
@@ -652,7 +653,7 @@ export default function SolarFlareImpactPage() {
               <section className="sfi-section-card glass neon-border">
                 <div className="sfi-section-header">
                   <div className="sfi-section-title-group">
-                    <div className="sfi-section-icon" style={{ color: '#22d3ee', borderColor: 'rgba(34, 211, 238, 0.3)' }}>
+                    <div className="sfi-section-icon" style={{ color: '#60a5fa', borderColor: 'rgba(96, 165, 250, 0.3)' }}>
                       <Plane size={20} />
                     </div>
                     <div>
@@ -671,8 +672,8 @@ export default function SolarFlareImpactPage() {
                           className="sfi-btn"
                           style={{
                             padding: '4px 10px',
-                            fontSize: 10,
-                            background: aviationFilter === st ? 'rgba(34, 211, 238, 0.25)' : undefined,
+                            fontSize: 11,
+                            background: aviationFilter === st ? 'rgba(96, 165, 250, 0.25)' : undefined,
                             borderColor: aviationFilter === st ? 'var(--neonC)' : undefined,
                           }}
                           onClick={() => setAviationFilter(st)}
@@ -766,7 +767,7 @@ export default function SolarFlareImpactPage() {
               <section className="sfi-section-card glass neon-border">
                 <div className="sfi-section-header">
                   <div className="sfi-section-title-group">
-                    <div className="sfi-section-icon" style={{ color: '#ec4899', borderColor: 'rgba(236, 72, 153, 0.3)' }}>
+                    <div className="sfi-section-icon" style={{ color: '#3b82f6', borderColor: 'rgba(59, 130, 246, 0.3)' }}>
                       <Satellite size={20} />
                     </div>
                     <div>
@@ -784,9 +785,9 @@ export default function SolarFlareImpactPage() {
                         className="sfi-btn"
                         style={{
                           padding: '4px 10px',
-                          fontSize: 10,
-                          background: satViewMode === 'curated' ? 'rgba(236, 72, 153, 0.25)' : undefined,
-                          borderColor: satViewMode === 'curated' ? '#ec4899' : undefined,
+                          fontSize: 11,
+                          background: satViewMode === 'curated' ? 'rgba(59, 130, 246, 0.25)' : undefined,
+                          borderColor: satViewMode === 'curated' ? '#3b82f6' : undefined,
                         }}
                         onClick={() => setSatViewMode('curated')}
                       >
@@ -796,9 +797,9 @@ export default function SolarFlareImpactPage() {
                         className="sfi-btn"
                         style={{
                           padding: '4px 10px',
-                          fontSize: 10,
-                          background: satViewMode === 'all' ? 'rgba(236, 72, 153, 0.25)' : undefined,
-                          borderColor: satViewMode === 'all' ? '#ec4899' : undefined,
+                          fontSize: 11,
+                          background: satViewMode === 'all' ? 'rgba(59, 130, 246, 0.25)' : undefined,
+                          borderColor: satViewMode === 'all' ? '#3b82f6' : undefined,
                         }}
                         onClick={() => setSatViewMode('all')}
                       >
@@ -890,7 +891,7 @@ export default function SolarFlareImpactPage() {
                         {displayedSatellites.slice(0, 25).map((sat, i) => {
                           const score = Number(sat.risk_score ?? sat.riskScore) || 0
                           const scoreCol =
-                            score >= 75 ? 'var(--risk-high)' : score >= 50 ? 'var(--risk-med)' : 'var(--risk-low)'
+                            score > 75 ? 'var(--risk-high)' : score > 45 ? 'var(--risk-med)' : 'var(--risk-low)'
                           const statusCol =
                             String(sat.status).toUpperCase() === 'CRITICAL'
                               ? 'var(--risk-high)'

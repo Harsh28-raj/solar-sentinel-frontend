@@ -60,7 +60,7 @@ export default function GlobeRiskPage() {
       .filter((s) => {
         if (riskFilter === 'ALL') return true
         const score = Number(s.riskScore ?? s.risk_score) || 0
-        const lvl = (s.level || (score >= 70 ? 'high' : score >= 40 ? 'medium' : 'low')).toUpperCase()
+        const lvl = (s.level || (score > 75 ? 'high' : score > 45 ? 'medium' : 'low')).toUpperCase()
         const target = riskFilter.toUpperCase()
         if (target === 'HIGH') return lvl === 'HIGH'
         if (target === 'MEDIUM') return lvl === 'MEDIUM' || lvl === 'NORMAL' || lvl === 'MED'
@@ -109,7 +109,7 @@ export default function GlobeRiskPage() {
                   gap: 10,
                   alignItems: 'center',
                   zIndex: 20,
-                  background: 'rgba(10, 12, 25, 0.75)',
+                  background: 'rgba(19, 19, 26, 0.75)',
                   padding: '8px 14px',
                   borderRadius: 14,
                   border: '1px solid rgba(255, 255, 255, 0.12)',
@@ -123,7 +123,7 @@ export default function GlobeRiskPage() {
                     style={{
                       padding: '4px 10px',
                       fontSize: 11,
-                      background: viewMode === 'all' ? 'rgba(34,211,238,0.25)' : 'transparent',
+                      background: viewMode === 'all' ? 'rgba(96, 165, 250,0.25)' : 'transparent',
                       borderColor: viewMode === 'all' ? 'var(--neonC)' : 'rgba(255,255,255,0.1)',
                       color: viewMode === 'all' ? '#fff' : 'var(--muted)',
                     }}
@@ -136,7 +136,7 @@ export default function GlobeRiskPage() {
                     style={{
                       padding: '4px 10px',
                       fontSize: 11,
-                      background: viewMode === 'curated' ? 'rgba(34,211,238,0.25)' : 'transparent',
+                      background: viewMode === 'curated' ? 'rgba(96, 165, 250,0.25)' : 'transparent',
                       borderColor: viewMode === 'curated' ? 'var(--neonC)' : 'rgba(255,255,255,0.1)',
                       color: viewMode === 'curated' ? '#fff' : 'var(--muted)',
                     }}
@@ -230,7 +230,7 @@ export default function GlobeRiskPage() {
                   position: 'absolute',
                   left: 16,
                   bottom: 12,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontFamily: 'var(--mono)',
                   color: 'rgba(255, 255, 255, 0.45)',
                   pointerEvents: 'none',
@@ -242,7 +242,7 @@ export default function GlobeRiskPage() {
               >
                 <Info size={11} />
                 <span>
-                  Orbit rings are illustrative based on telemetry altitude & coordinates (API telemetry does not provide full TLE orbital elements).
+                  Satellite positions are computed live with SGP4 from CelesTrak TLEs. Orbit rings are illustrative.
                 </span>
               </div>
 

@@ -2,7 +2,7 @@
 
 .voice-briefing {
   --briefing-accent: var(--neonC);
-  background: rgba(6, 10, 24, 0.85);
+  background: rgba(19, 19, 26, 0.85);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-left: 3px solid var(--briefing-accent);
@@ -43,7 +43,7 @@
 }
 
 .voice-briefing-tag {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   padding: 2px 7px;
@@ -54,7 +54,7 @@
 
 .voice-briefing-tag.sim {
   color: var(--risk-med);
-  border-color: rgba(255, 191, 31, 0.4);
+  border-color: rgba(245, 158, 11, 0.4);
 }
 
 .voice-briefing-actions {
@@ -69,8 +69,8 @@
   align-items: center;
   gap: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  background: rgba(96, 165, 250, 0.08);
   color: var(--text);
   font: inherit;
   font-size: 12px;
@@ -92,8 +92,8 @@
 
 .voice-icon-btn:hover:not(:disabled),
 .voice-listen-btn:hover:not(:disabled) {
-  background: rgba(34, 211, 238, 0.18);
-  border-color: rgba(34, 211, 238, 0.6);
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(96, 165, 250, 0.6);
 }
 
 .voice-listen-btn.playing {
@@ -184,7 +184,7 @@
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(6, 10, 24, 0.9);
+  background: rgba(19, 19, 26, 0.9);
   backdrop-filter: blur(12px);
   color: var(--muted);
   font: inherit;
@@ -196,15 +196,15 @@
 
 .voice-alert-toggle.on {
   color: var(--neonC);
-  border-color: rgba(34, 211, 238, 0.5);
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.18);
+  border-color: rgba(96, 165, 250, 0.5);
+  box-shadow: 0 0 14px rgba(96, 165, 250, 0.18);
 }
 
 .voice-alert-toast {
   max-width: min(340px, calc(100vw - 36px));
   padding: 10px 14px;
   border-radius: 12px;
-  background: rgba(6, 10, 24, 0.94);
+  background: rgba(19, 19, 26, 0.94);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-left: 3px solid var(--neonC);

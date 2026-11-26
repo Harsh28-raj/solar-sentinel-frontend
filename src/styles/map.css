@@ -21,12 +21,12 @@
 }
 
 .leaflet-popup-content-wrapper {
-  background: rgba(10, 12, 25, 0.9);
+  background: rgba(19, 19, 26, 0.9);
   color: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: var(--shadow-md);
 }
 
 .leaflet-popup-tip {
-  background: rgba(10, 12, 25, 0.9);
+  background: rgba(19, 19, 26, 0.9);
 }

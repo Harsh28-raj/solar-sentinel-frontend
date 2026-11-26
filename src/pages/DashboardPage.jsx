@@ -37,6 +37,7 @@ import { useSolarPrediction } from '../context/SolarPredictionContext'
 import { useTelemetry } from '../context/TelemetryContext'
 import { fetchHelioRiskSatellites } from '../utils/helioApi'
 import '../styles/dashboard.css'
+import { shortFlareClass } from '../utils/risk'
 
 // ── Satellite Risk Mini Distribution Chart ───────────────────────────────────
 function SatRiskMiniChart({ satellites, selectedSat, onSelect }) {
@@ -49,7 +50,7 @@ function SatRiskMiniChart({ satellites, selectedSat, onSelect }) {
       {top8.map((s, i) => {
         const score = Number(s.risk_score ?? s.riskScore) || 0
         const pct = Math.min(100, Math.max(0, score))
-        const hex = score >= 70 ? '#ff3b3b' : score >= 40 ? '#ffbf1f' : '#35f28c'
+        const hex = score > 75 ? '#ef4444' : score > 45 ? '#f59e0b' : '#22c55e'
         const isSelected = selectedSat && (selectedSat.id === s.id || selectedSat.name === s.name)
 
         return (
@@ -62,8 +63,8 @@ function SatRiskMiniChart({ satellites, selectedSat, onSelect }) {
               gap: 8,
               padding: '4px 6px',
               borderRadius: 6,
-              background: isSelected ? 'rgba(0, 240, 255, 0.12)' : 'transparent',
-              border: isSelected ? '1px solid rgba(0, 240, 255, 0.35)' : '1px solid transparent',
+              background: isSelected ? 'rgba(96, 165, 250, 0.12)' : 'transparent',
+              border: isSelected ? '1px solid rgba(96, 165, 250, 0.35)' : '1px solid transparent',
               cursor: 'pointer',
               transition: 'all 140ms ease',
             }}
@@ -88,7 +89,7 @@ function SatRiskMiniChart({ satellites, selectedSat, onSelect }) {
             {/* Orbit Pill */}
             <span
               style={{
-                fontSize: 9,
+                fontSize: 11,
                 fontFamily: 'var(--mono)',
                 padding: '1px 4px',
                 borderRadius: 3,
@@ -116,7 +117,7 @@ function SatRiskMiniChart({ satellites, selectedSat, onSelect }) {
                   width: `${(pct / max) * 100}%`,
                   borderRadius: 999,
                   background: `linear-gradient(90deg, ${hex}77, ${hex})`,
-                  boxShadow: pct >= 70 ? `0 0 6px ${hex}88` : 'none',
+                  boxShadow: pct > 75 ? `0 0 6px ${hex}88` : 'none',
                   transition: 'width 600ms ease',
                 }}
               />
@@ -240,11 +241,12 @@ export default function DashboardPage() {
   // Derived DEFCON level based on Kp index
   const defconLevel = useMemo(() => {
     const kp = parseFloat(kpIndex)
-    if (!Number.isFinite(kp)) return 4
+    // Same steps as MagStorm Shield (NOAA G-scale: storms start at Kp 5)
+    if (!Number.isFinite(kp)) return null
     if (kp >= 8) return 1
-    if (kp >= 6) return 2
-    if (kp >= 4) return 3
-    if (kp >= 3) return 4
+    if (kp >= 7) return 2
+    if (kp >= 5) return 3
+    if (kp >= 4) return 4
     return 5
   }, [kpIndex])
 
@@ -264,9 +266,9 @@ export default function DashboardPage() {
         }
         if (riskFilter !== 'ALL') {
           const score = Number(s.risk_score ?? s.riskScore) || 0
-          if (riskFilter === 'CRITICAL' && score < 70) return false
-          if (riskFilter === 'ELEVATED' && (score < 40 || score >= 70)) return false
-          if (riskFilter === 'NOMINAL' && score >= 40) return false
+          if (riskFilter === 'CRITICAL' && score <= 75) return false
+          if (riskFilter === 'ELEVATED' && (score <= 45 || score > 75)) return false
+          if (riskFilter === 'NOMINAL' && score > 45) return false
         }
         return true
       })
@@ -320,7 +322,7 @@ export default function DashboardPage() {
                   <span
                     className={`pill-dot ${teleLoading ? 'syncing' : teleError ? 'error' : ''}`}
                     style={{
-                      background: teleLoading ? '#ffbf1f' : teleError ? '#ff5c8a' : '#38ef7d',
+                      background: teleLoading ? '#f59e0b' : teleError ? '#ef4444' : '#22c55e',
                     }}
                   />
                   <span>
@@ -339,13 +341,13 @@ export default function DashboardPage() {
                   <span
                     style={{
                       fontFamily: 'var(--mono)',
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: 700,
                       padding: '4px 8px',
                       borderRadius: 4,
-                      background: 'rgba(255, 191, 31, 0.15)',
-                      color: '#ffbf1f',
-                      border: '1px solid rgba(255, 191, 31, 0.4)',
+                      background: 'rgba(245, 158, 11, 0.15)',
+                      color: '#f59e0b',
+                      border: '1px solid rgba(245, 158, 11, 0.4)',
                     }}
                   >
                     SIMULATION MODE ACTIVE
@@ -382,7 +384,7 @@ export default function DashboardPage() {
                   type="button"
                   className="dash-sync-btn"
                   onClick={handleManualSync}
-                  style={{ borderColor: 'rgba(255, 59, 59, 0.4)', color: '#ffffff' }}
+                  style={{ borderColor: 'rgba(239, 68, 68, 0.4)', color: '#ffffff' }}
                 >
                   Retry Connection
                 </button>
@@ -399,7 +401,7 @@ export default function DashboardPage() {
                   <div className="dash-portal-sub">Tri-source ML & Grid Risk</div>
                 </div>
                 <span className="dash-portal-badge">
-                  {flareClass || (teleLoading ? 'Syncing…' : 'Nominal')}
+                  {shortFlareClass(flareClass) || (teleLoading ? 'Syncing…' : 'Nominal')}
                 </span>
               </Link>
 
@@ -408,7 +410,7 @@ export default function DashboardPage() {
                   <div className="dash-portal-name">Earth Threat Center</div>
                   <div className="dash-portal-sub">Heliospheric Corridors</div>
                 </div>
-                <span className="dash-portal-badge" style={{ color: '#38ef7d', borderColor: 'rgba(56, 239, 125, 0.3)' }}>
+                <span className="dash-portal-badge" style={{ color: '#22c55e', borderColor: 'rgba(34, 197, 94, 0.3)' }}>
                   {aviationAlerts?.length ?? 0} Alerts Active
                 </span>
               </Link>
@@ -418,8 +420,14 @@ export default function DashboardPage() {
                   <div className="dash-portal-name">MagStorm Shield</div>
                   <div className="dash-portal-sub">Planetary Defcon & ETA</div>
                 </div>
-                <span className="dash-portal-badge" style={{ color: '#ffbf1f', borderColor: 'rgba(255, 191, 31, 0.3)' }}>
-                  DEFCON {defconLevel}
+                <span
+                  className="dash-portal-badge"
+                  style={(() => {
+                    const c = defconLevel == null ? 'var(--color-muted-foreground)' : defconLevel >= 5 ? '#22c55e' : defconLevel >= 4 ? '#f59e0b' : '#ef4444'
+                    return { color: c, borderColor: `color-mix(in srgb, ${c} 35%, transparent)` }
+                  })()}
+                >
+                  {defconLevel == null ? 'DEFCON —' : `DEFCON ${defconLevel}`}
                 </span>
               </Link>
 
@@ -459,7 +467,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Planetary Kp Index */}
-              <div className="dash-hud-tile" style={{ '--tile-accent': '#7c3aed' }}>
+              <div className="dash-hud-tile" style={{ '--tile-accent': '#3b82f6' }}>
                 <div className="dash-hud-tile-top">
                   <span className="dash-hud-tile-label">Planetary Kp Index</span>
                   <span className="dash-hud-tile-origin">OBSERVED</span>
@@ -479,7 +487,7 @@ export default function DashboardPage() {
                   <span className="dash-hud-tile-origin">AI MODEL</span>
                 </div>
                 <div className="dash-hud-tile-val" style={{ color: riskAccent }}>
-                  {prediction?.flareClass || prediction?.flare_class || flareClass || (teleLoading ? 'Syncing…' : 'Quiet')}
+                  {shortFlareClass(prediction?.flareClass || prediction?.flare_class || flareClass) || (teleLoading ? 'Syncing…' : 'Quiet')}
                 </div>
                 <div className="dash-hud-tile-sub">
                   <span>
@@ -491,7 +499,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Polar Aviation Corridors */}
-              <div className="dash-hud-tile" style={{ '--tile-accent': '#38ef7d' }}>
+              <div className="dash-hud-tile" style={{ '--tile-accent': '#22c55e' }}>
                 <div className="dash-hud-tile-top">
                   <span className="dash-hud-tile-label">Aviation Corridors</span>
                   <span className="dash-hud-tile-origin">OBSERVED</span>
@@ -505,7 +513,7 @@ export default function DashboardPage() {
               </div>
 
               {/* 1 AU Parker Spiral Transit */}
-              <div className="dash-hud-tile" style={{ '--tile-accent': '#22d3ee' }}>
+              <div className="dash-hud-tile" style={{ '--tile-accent': '#60a5fa' }}>
                 <div className="dash-hud-tile-top">
                   <span className="dash-hud-tile-label">1 AU Transit (v)</span>
                   <span className="dash-hud-tile-origin">DERIVED</span>
@@ -519,12 +527,12 @@ export default function DashboardPage() {
               </div>
 
               {/* Pipeline Status */}
-              <div className="dash-hud-tile" style={{ '--tile-accent': '#35f28c' }}>
+              <div className="dash-hud-tile" style={{ '--tile-accent': '#22c55e' }}>
                 <div className="dash-hud-tile-top">
                   <span className="dash-hud-tile-label">Data Pipeline</span>
                   <span className="dash-hud-tile-origin">STATUS</span>
                 </div>
-                <div className="dash-hud-tile-val" style={{ color: '#38ef7d' }}>
+                <div className="dash-hud-tile-val" style={{ color: '#22c55e' }}>
                   {infraData?.pipeline_status || (teleLoading ? 'Syncing…' : 'ONLINE')}
                 </div>
                 <div className="dash-hud-tile-sub">
@@ -611,7 +619,7 @@ export default function DashboardPage() {
 
                       <div className="dash-viewport-reticle">
                         <div className="dash-hud-corner bl" />
-                        <span style={{ fontSize: 9, fontFamily: 'var(--mono)', color: '#94a3b8' }}>
+                        <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: '#94a3b8' }}>
                           GRID: WGS-84 / SPHERICAL PROJECTION
                         </span>
                         <div className="dash-hud-corner br" />
@@ -650,8 +658,8 @@ export default function DashboardPage() {
                     style={{
                       padding: '10px 14px',
                       borderRadius: 8,
-                      background: 'rgba(56, 239, 125, 0.06)',
-                      border: '1px solid rgba(56, 239, 125, 0.25)',
+                      background: 'rgba(34, 197, 94, 0.06)',
+                      border: '1px solid rgba(34, 197, 94, 0.25)',
                       fontSize: 11,
                       color: '#cbd5e1',
                       display: 'flex',
@@ -659,7 +667,7 @@ export default function DashboardPage() {
                       gap: 10,
                     }}
                   >
-                    <CheckCircle size={15} color="#38ef7d" style={{ flexShrink: 0 }} />
+                    <CheckCircle size={15} color="#22c55e" style={{ flexShrink: 0 }} />
                     <span>
                       <strong>Scientific Advisory:</strong> Flare classification forecasts electromagnetic photon flux arriving at <i>c</i> (~8.3 min). It does not guarantee a Coronal Mass Ejection (CME) or terrestrial geomagnetic storm.
                     </span>
@@ -754,11 +762,11 @@ export default function DashboardPage() {
                           className="dash-sat-details-val"
                           style={{
                             color:
-                              (selectedSat.risk_score ?? selectedSat.riskScore) >= 70
-                                ? '#ff3b3b'
-                                : (selectedSat.risk_score ?? selectedSat.riskScore) >= 40
-                                ? '#ffbf1f'
-                                : '#35f28c',
+                              (selectedSat.risk_score ?? selectedSat.riskScore) > 75
+                                ? '#ef4444'
+                                : (selectedSat.risk_score ?? selectedSat.riskScore) > 45
+                                ? '#f59e0b'
+                                : '#22c55e',
                           }}
                         >
                           {Number(selectedSat.risk_score ?? selectedSat.riskScore ?? 0).toFixed(1)}
@@ -774,7 +782,7 @@ export default function DashboardPage() {
                       <span>Querying /api/helio-risk telemetry feeds…</span>
                     </div>
                   ) : satError ? (
-                    <div className="dash-empty-state" style={{ color: '#ff5c8a', borderColor: 'rgba(255, 92, 138, 0.4)' }}>
+                    <div className="dash-empty-state" style={{ color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.4)' }}>
                       <span>{satError}</span>
                     </div>
                   ) : filteredSatellites.length === 0 ? (
@@ -813,7 +821,7 @@ export default function DashboardPage() {
                                   style={{
                                     fontFamily: 'var(--mono)',
                                     fontWeight: 700,
-                                    color: score >= 70 ? '#ff3b3b' : score >= 40 ? '#ffbf1f' : '#35f28c',
+                                    color: score > 75 ? '#ef4444' : score > 45 ? '#f59e0b' : '#22c55e',
                                   }}
                                 >
                                   {score.toFixed(1)}
@@ -866,7 +874,7 @@ export default function DashboardPage() {
                           <div key={a.route_id || idx} className={`dash-alert-card ${alertClass}`}>
                             <div className="dash-alert-top">
                               <div className="dash-alert-route">
-                                <Plane size={13} color={isCritical ? '#ff3b3b' : isWarning ? '#ffbf1f' : 'var(--neonC)'} />
+                                <Plane size={13} color={isCritical ? '#ef4444' : isWarning ? '#f59e0b' : 'var(--neonC)'} />
                                 <span>{a.route_id}</span>
                               </div>
                               <RiskBadge level={isCritical ? 'high' : isWarning ? 'medium' : 'low'} />
@@ -889,7 +897,7 @@ export default function DashboardPage() {
                       </div>
                     ) : (
                       <div className="dash-empty-state">
-                        <CheckCircle size={18} color="#35f28c" />
+                        <CheckCircle size={18} color="#22c55e" />
                         <span>All monitored polar aviation flight corridors operating nominally.</span>
                       </div>
                     )}
@@ -900,7 +908,7 @@ export default function DashboardPage() {
                 <div className="dash-panel">
                   <div className="dash-panel-header">
                     <div className="dash-panel-title">
-                      <Zap size={15} color="#ffbf1f" />
+                      <Zap size={15} color="#f59e0b" />
                       <span>Regional Power Grid Heatmap Status</span>
                     </div>
                     <Link
@@ -935,7 +943,7 @@ export default function DashboardPage() {
                       <div key={node.region || i} className="dash-grid-node-chip">
                         <div className="dash-grid-node-name">{node.region}</div>
                         <div className="dash-grid-node-risk">
-                          GIC: <span style={{ color: '#38ef7d' }}>{node.risk_index || 'Nominal'}</span>
+                          GIC: <span style={{ color: '#22c55e' }}>{node.risk_index || 'Nominal'}</span>
                         </div>
                       </div>
                     ))}

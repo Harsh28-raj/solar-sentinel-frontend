@@ -8,15 +8,16 @@ import { useMagStormMode } from '../context/MagStormContext'
 import 'leaflet/dist/leaflet.css'
 import '../styles/map.css'
 import { MAGSTORM_API_URL } from '../config/api'
+import { severityColor } from '../utils/risk'
 
 /* ── helpers ── */
 function alertColor(level) {
-  if (!level) return '#35f28c'
+  if (!level) return '#22c55e'
   const v = String(level).toUpperCase()
-  if (v === 'RED' || v === 'CRITICAL')   return '#ff3b3b'
+  if (v === 'RED' || v === 'CRITICAL')   return '#ef4444'
   if (v === 'ORANGE')                    return '#ff7b22'
-  if (v === 'YELLOW' || v === 'WARNING') return '#ffbf1f'
-  return '#35f28c'
+  if (v === 'YELLOW' || v === 'WARNING') return '#f59e0b'
+  return '#22c55e'
 }
 
 function circleRadius(value) {
@@ -51,7 +52,7 @@ function RegionDetailCard({ trigger }) {
   const col    = alertColor(trigger.alert_level)
   const lvlUp  = String(trigger.alert_level || '').toUpperCase()
   const isHot  = lvlUp === 'RED' || lvlUp === 'CRITICAL'
-  const badgeBg = isHot ? 'rgba(255,59,59,0.18)' : lvlUp === 'YELLOW' || lvlUp === 'WARNING' ? 'rgba(255,191,31,0.18)' : 'rgba(53,242,140,0.18)'
+  const badgeBg = isHot ? 'rgba(239, 68, 68,0.18)' : lvlUp === 'YELLOW' || lvlUp === 'WARNING' ? 'rgba(245, 158, 11,0.18)' : 'rgba(34, 197, 94,0.18)'
 
   const fields = [
     { label: 'Alert Level', value: trigger.alert_level || 'OK' },
@@ -77,7 +78,7 @@ function RegionDetailCard({ trigger }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 10 }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{trigger.region}</div>
         <span style={{
-          fontSize: 10, fontWeight: 750, fontFamily: 'var(--mono)',
+          fontSize: 11, fontWeight: 750, fontFamily: 'var(--mono)',
           color: col, background: badgeBg, padding: '3px 10px',
           borderRadius: 999, border: `1px solid ${col}55`,
           letterSpacing: '0.5px',
@@ -93,7 +94,7 @@ function RegionDetailCard({ trigger }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px', flex: 1 }}>
           {fields.map(f => (
             <div key={f.label}>
-              <div style={{ fontSize: 9, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--muted)', fontFamily: 'var(--mono)', marginBottom: 3 }}>
+              <div style={{ fontSize: 11, letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--muted)', fontFamily: 'var(--mono)', marginBottom: 3 }}>
                 {f.label}
               </div>
               <div style={{ fontSize: 14, fontWeight: 650, fontFamily: 'var(--mono)', color: f.label === 'Alert Level' ? col : 'var(--text)' }}>
@@ -105,7 +106,7 @@ function RegionDetailCard({ trigger }) {
       </div>
 
       {/* Coords row */}
-      <div style={{ marginTop: 12, fontSize: 10, color: 'var(--muted2)', fontFamily: 'var(--mono)' }}>
+      <div style={{ marginTop: 12, fontSize: 11, color: 'var(--muted2)', fontFamily: 'var(--mono)' }}>
         Map coordinates: {Number(trigger.lat).toFixed(4)}° N, {Number(trigger.lng).toFixed(4)}° E
       </div>
     </Motion.div>
@@ -148,7 +149,7 @@ export default function GridRiskMapPage() {
   }, [mode, fetchData])
 
   const triggers       = data?.grid_heatmap_triggers ?? []
-  const sevColor       = data?.storm_metadata?.severity_color || null
+  const sevColor       = severityColor(data?.storm_metadata?.severity_color)
   const mapBorderColor = sevColor || 'rgba(255,255,255,0.12)'
 
   const handleSelectRegion = (t) => {
@@ -164,7 +165,7 @@ export default function GridRiskMapPage() {
         @keyframes mgPulse   { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
         @keyframes mgSpin    { to{transform:rotate(360deg)} }
         @keyframes ringPulse { 0%,100%{stroke-opacity:0.7;fill-opacity:0} 50%{stroke-opacity:0.1;fill-opacity:0} }
-        .leaflet-container { background: #090b1a !important; }
+        .leaflet-container { background: #0b0b10 !important; }
         .leaflet-tile { filter: brightness(0.72) saturate(0.8) hue-rotate(200deg); }
         .ms-ring-pulse { animation: ringPulse 2s ease-in-out infinite; }
         /* Blinking heatmap circles */
@@ -247,21 +248,21 @@ export default function GridRiskMapPage() {
                       const popup = (
                         <Popup>
                           <div style={{
-                            fontFamily: 'monospace', minWidth: 180,
-                            background: '#0b0d1c', color: '#e0e0e0',
+                            fontFamily: 'var(--mono)', minWidth: 180,
+                            background: '#0b0b10', color: '#e0e0e0',
                             border: `2px solid ${color}88`, borderRadius: 10, padding: '14px 16px',
                             boxShadow: `0 0 20px ${color}44`,
                           }}>
                             <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8, color }}>{t.region}</div>
                             <div style={{
-                              display: 'inline-block', fontSize: 10, fontWeight: 750,
+                              display: 'inline-block', fontSize: 11, fontWeight: 750,
                               color, background: `${color}22`, padding: '2px 8px',
                               borderRadius: 999, border: `1px solid ${color}55`, marginBottom: 8,
                             }}>{t.alert_level || 'OK'}</div>
                             <div style={{ fontSize: 12, marginBottom: 4, color: '#aaa' }}>
                               Value: <strong style={{ color: '#fff' }}>{t.value}</strong>
                             </div>
-                            <div style={{ fontSize: 11, color: '#555', marginTop: 6, fontFamily: 'monospace' }}>
+                            <div style={{ fontSize: 11, color: '#555', marginTop: 6, fontFamily: 'var(--mono)' }}>
                               {Number(t.lat).toFixed(4)}° N, {Number(t.lng).toFixed(4)}° E
                             </div>
                           </div>
@@ -331,13 +332,13 @@ export default function GridRiskMapPage() {
                           transition={{ duration: 0.15 }}
                           style={{
                             marginTop: 4, borderRadius: 'var(--radius-sm)',
-                            background: 'rgba(10,12,25,0.97)',
+                            background: 'rgba(19, 19, 26,0.97)',
                             border: '1px solid rgba(255,255,255,0.12)',
                             boxShadow: 'var(--shadow-md)',
                             overflow: 'hidden',
                             maxHeight: 280, overflowY: 'auto',
                             scrollbarWidth: 'thin',
-                            scrollbarColor: 'rgba(34,211,238,0.18) transparent',
+                            scrollbarColor: 'rgba(96, 165, 250,0.18) transparent',
                             zIndex: 1000, position: 'relative',
                           }}
                         >
@@ -369,7 +370,7 @@ export default function GridRiskMapPage() {
                                   <span style={{ fontSize: 13, fontWeight: isSelected ? 650 : 400 }}>{t.region}</span>
                                 </div>
                                 <span style={{
-                                  fontSize: 9, fontWeight: 750, fontFamily: 'var(--mono)',
+                                  fontSize: 11, fontWeight: 750, fontFamily: 'var(--mono)',
                                   color: col, background: `${col}18`,
                                   padding: '2px 7px', borderRadius: 999, border: `1px solid ${col}44`,
                                   letterSpacing: '0.5px',

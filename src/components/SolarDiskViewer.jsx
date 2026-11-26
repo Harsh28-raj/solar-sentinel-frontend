@@ -123,7 +123,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
             style={{
               borderColor: activeQuadKey === 'NW' ? 'var(--risk-high)' : 'rgba(255,255,255,0.15)',
               color: activeQuadKey === 'NW' ? '#fff' : 'rgba(255,255,255,0.45)',
-              background: activeQuadKey === 'NW' ? 'rgba(255,59,59,0.35)' : 'rgba(0,0,0,0.6)',
+              background: activeQuadKey === 'NW' ? 'rgba(239, 68, 68,0.35)' : 'rgba(0,0,0,0.6)',
             }}
           >
             NW (Q2)
@@ -133,7 +133,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
             style={{
               borderColor: activeQuadKey === 'NE' ? 'var(--risk-high)' : 'rgba(255,255,255,0.15)',
               color: activeQuadKey === 'NE' ? '#fff' : 'rgba(255,255,255,0.45)',
-              background: activeQuadKey === 'NE' ? 'rgba(255,59,59,0.35)' : 'rgba(0,0,0,0.6)',
+              background: activeQuadKey === 'NE' ? 'rgba(239, 68, 68,0.35)' : 'rgba(0,0,0,0.6)',
             }}
           >
             NE (Q1)
@@ -143,7 +143,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
             style={{
               borderColor: activeQuadKey === 'SW' ? 'var(--risk-high)' : 'rgba(255,255,255,0.15)',
               color: activeQuadKey === 'SW' ? '#fff' : 'rgba(255,255,255,0.45)',
-              background: activeQuadKey === 'SW' ? 'rgba(255,59,59,0.35)' : 'rgba(0,0,0,0.6)',
+              background: activeQuadKey === 'SW' ? 'rgba(239, 68, 68,0.35)' : 'rgba(0,0,0,0.6)',
             }}
           >
             SW (Q3)
@@ -153,7 +153,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
             style={{
               borderColor: activeQuadKey === 'SE' ? 'var(--risk-high)' : 'rgba(255,255,255,0.15)',
               color: activeQuadKey === 'SE' ? '#fff' : 'rgba(255,255,255,0.45)',
-              background: activeQuadKey === 'SE' ? 'rgba(255,59,59,0.35)' : 'rgba(0,0,0,0.6)',
+              background: activeQuadKey === 'SE' ? 'rgba(239, 68, 68,0.35)' : 'rgba(0,0,0,0.6)',
             }}
           >
             SE (Q4)
@@ -172,16 +172,16 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
               <div
                 className="sfi-reticle-ring"
                 style={{
-                  borderColor: isActiveAnomaly ? '#ff3b3b' : 'var(--neonC)',
-                  boxShadow: isActiveAnomaly ? '0 0 16px #ff3b3b' : '0 0 14px var(--neonC)',
+                  borderColor: isActiveAnomaly ? '#ef4444' : 'var(--neonC)',
+                  boxShadow: isActiveAnomaly ? '0 0 16px #ef4444' : '0 0 14px var(--neonC)',
                 }}
               />
               {isActiveAnomaly && <div className="sfi-reticle-ping" />}
               <div
                 className="sfi-reticle-center"
                 style={{
-                  background: isActiveAnomaly ? '#ff3b3b' : 'var(--neonC)',
-                  boxShadow: isActiveAnomaly ? '0 0 12px #ff3b3b' : '0 0 8px var(--neonC)',
+                  background: isActiveAnomaly ? '#ef4444' : 'var(--neonC)',
+                  boxShadow: isActiveAnomaly ? '0 0 12px #ef4444' : '0 0 8px var(--neonC)',
                 }}
               />
 
@@ -193,8 +193,8 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
                     exit={{ opacity: 0 }}
                     className="sfi-reticle-tooltip"
                     style={{
-                      borderColor: isActiveAnomaly ? '#ff3b3b' : 'var(--neonC)',
-                      boxShadow: isActiveAnomaly ? '0 4px 20px rgba(255, 59, 59, 0.4)' : '0 4px 18px rgba(34, 211, 238, 0.3)',
+                      borderColor: isActiveAnomaly ? '#ef4444' : 'var(--neonC)',
+                      boxShadow: isActiveAnomaly ? '0 4px 20px rgba(239, 68, 68, 0.4)' : '0 4px 18px rgba(96, 165, 250, 0.3)',
                       ...(tooltipAbove
                         ? { bottom: 'calc(100% + 10px)', top: 'auto' }
                         : { top: 'calc(100% + 10px)', bottom: 'auto' }),
@@ -206,7 +206,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
                     }}
                   >
                     <strong>{regionName}</strong>
-                    <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>
+                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>
                       {hasCoords && (numX > 0 || numY > 0)
                         ? `X: ${numX}% · Y: ${numY}%`
                         : isQuadValid
@@ -227,7 +227,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
               bottom: 8,
               left: '50%',
               transform: 'translateX(-50%)',
-              fontSize: 9,
+              fontSize: 11,
               fontFamily: 'var(--mono)',
               color: 'rgba(255, 200, 100, 0.7)',
               background: 'rgba(0,0,0,0.6)',
@@ -307,7 +307,7 @@ export default function SolarDiskViewer({ anomalyLocalization, riskLevel, flareC
 
         <div className="sfi-detail-card" style={{ background: 'rgba(255,255,255,0.02)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sun size={15} color="#ffbf1f" />
+            <Sun size={15} color="#f59e0b" />
             <span style={{ fontSize: 12, fontWeight: 650, color: 'var(--text)' }}>
               Solar Flare AI Model Localization
             </span>

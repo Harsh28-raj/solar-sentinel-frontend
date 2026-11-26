@@ -5,6 +5,7 @@ import EarthScene from '../components/EarthScene'
 import PageTransition from '../components/PageTransition'
 import { useTelemetry } from '../context/TelemetryContext'
 import '../styles/home.css'
+import { shortFlareClass } from '../utils/risk'
 
 function Stat({ label, value }) {
   return (
@@ -30,7 +31,7 @@ export default function HomePage() {
       },
       {
         label: 'Flare Class',
-        value: flareClass != null ? String(flareClass) : loading ? 'Syncing…' : 'Unavailable',
+        value: flareClass != null ? shortFlareClass(flareClass) : loading ? 'Syncing…' : 'Unavailable',
       },
       {
         label: 'Storm ETA',
@@ -63,8 +64,8 @@ export default function HomePage() {
               >
                 <h1 className="heroTitle">SolarSentinel — Real-Time Space Weather Intelligence</h1>
                 <p className="heroSub">
-                  A neon-grade, interactive command center for monitoring solar flare events, satellite risk,
-                  and geomagnetic grid impact—powered by live telemetry from AI flare models, NOAA SWPC, and NORAD satellite networks.
+                  Live space-weather monitoring for satellites, India's power grid and aviation. Real-time data from
+                  NASA SDO, NOAA SWPC and CelesTrak, with an experimental AI flare model and spoken alerts.
                 </p>
                 <div className="heroActions">
                   <Link className="btn" to="/dashboard">
@@ -106,7 +107,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="homeHint" style={{ marginTop: 14 }}>
-                  Streaming live telemetry from SolarSentinel neural flare prediction & geomagnetic infrastructure APIs.
+                  Live from NOAA, NASA SDO and CelesTrak via the SolarSentinel APIs. Refreshes every 60 s.
                 </div>
               </Motion.aside>
             </div>
