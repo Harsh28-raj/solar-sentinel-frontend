@@ -12,6 +12,10 @@ import { riskColorThree } from '../utils/risk'
 
 const EARTH_RADIUS = 1.0
 const EARTH_ORBIT_RADIUS = 11.5
+export const EARTH_ORBIT_TILT = 0.12
+
+/** Earth's current orbital angle, shared so the Sun can face its Earth-visible side to Earth. */
+export const earthOrbitState = { angle: 0 }
 
 const orbitPathGeometry = new THREE.BufferGeometry().setFromPoints(
   Array.from({ length: 256 }, (_, i) => {
@@ -165,7 +169,8 @@ function EarthWithSatellites({ satellites = null }) {
   useFrame(({ clock }, delta) => {
     if (orbitPivotRef.current) {
       orbitPivotRef.current.rotation.y += delta * EARTH_ORBIT_SPEED
-      orbitPivotRef.current.rotation.x = 0.12
+      orbitPivotRef.current.rotation.x = EARTH_ORBIT_TILT
+      earthOrbitState.angle = orbitPivotRef.current.rotation.y
     }
 
     if (earthAxisRef.current) {

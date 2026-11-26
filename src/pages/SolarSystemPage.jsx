@@ -5,9 +5,12 @@ import Topbar from '../components/Topbar'
 import SolarSystemScene from '../components/SolarSystemScene'
 import AIPredictionPanel from '../components/AIPredictionPanel'
 import { useSolarPrediction } from '../context/SolarPredictionContext'
+import { useSolarActivity } from '../utils/solarActivityApi'
+import '../styles/disk.css'
 
 export default function SolarSystemPage() {
   const { prediction } = useSolarPrediction()
+  const { data: solarActivity } = useSolarActivity()
 
   // Build the prediction state object that Sun / SolarSystemScene consume
   const predictionState = prediction
@@ -43,7 +46,15 @@ export default function SolarSystemPage() {
                 <SolarSystemScene
                   className="globeRiskCanvas"
                   predictionState={predictionState}
+                  activeRegions={solarActivity?.regions}
                 />
+
+                {solarActivity && (
+                  <div className="sun-regions-caption">
+                    {solarActivity.regions.filter((r) => r.on_disk_now).length} NOAA active regions shown on the Earth-facing side
+                    {' · '}flares 24 h: {solarActivity.flares_24h.length ? solarActivity.flares_24h.map((f) => f.class).slice(0, 4).join(', ') : 'none'}
+                  </div>
+                )}
 
                 <div
                   className="subtle"

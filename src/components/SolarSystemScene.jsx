@@ -4,6 +4,7 @@ import { OrbitControls, Stars } from '@react-three/drei'
 import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import Sun from './Sun'
 import EarthWithSatellites from './EarthWithSatellites'
+import SunActiveRegions from './SunActiveRegions'
 
 // Earth orbits at 11.5 units (+ its satellites); keep the whole orbit in frame.
 const ORBIT_EXTENT = 13.2
@@ -33,7 +34,7 @@ function FitOrbitToView() {
  * Accepts optional `predictionState` to drive Sun risk visuals.
  * predictionState: { riskLevel: 'LOW'|'MEDIUM'|'HIGH', anomaly: { xPercent, yPercent, regionName } }
  */
-function SolarSystemScene({ className, satellites = null, predictionState = null }) {
+function SolarSystemScene({ className, satellites = null, predictionState = null, activeRegions = [] }) {
   // Derive Bloom intensity from risk level so the scene glow matches the AI state
   const bloomIntensity = predictionState?.riskLevel === 'HIGH'
     ? 2.4
@@ -65,6 +66,7 @@ function SolarSystemScene({ className, satellites = null, predictionState = null
 
           {/* Sun receives prediction state — controls glow, pulse, and hotspot */}
           <Sun radius={3} predictionState={predictionState} />
+          <SunActiveRegions radius={3} regions={activeRegions} />
 
           <EarthWithSatellites satellites={satellites} />
 
