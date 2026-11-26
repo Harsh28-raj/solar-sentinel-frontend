@@ -5,6 +5,8 @@ import { MagStormProvider } from './context/MagStormContext'
 import { SolarPredictionProvider } from './context/SolarPredictionContext'
 import { TelemetryProvider } from './context/TelemetryContext'
 import { VoiceProvider } from './context/VoiceContext'
+import { ReplayProvider } from './context/ReplayContext'
+import ReplayBanner from './components/ReplayBanner'
 import StormVoiceAlert from './components/StormVoiceAlert'
 import ChatAssistant from './components/ChatAssistant'
 
@@ -18,6 +20,7 @@ const SolarSystemPage = lazy(() => import('./pages/SolarSystemPage'))
 const MagStormDashboardPage = lazy(() => import('./pages/MagStormDashboardPage'))
 const GridRiskMapPage = lazy(() => import('./pages/GridRiskMapPage'))
 const SolarFlareImpactPage = lazy(() => import('./pages/SolarFlareImpactPage'))
+const ReplayPage = lazy(() => import('./pages/ReplayPage'))
 
 function Loading() {
   return (
@@ -56,8 +59,10 @@ export default function App() {
 
       <SolarPredictionProvider>
       <MagStormProvider>
+      <ReplayProvider>
       <TelemetryProvider>
       <VoiceProvider>
+      <ReplayBanner />
       <Suspense fallback={<Loading />}>
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
@@ -71,6 +76,7 @@ export default function App() {
             <Route path="/magstorm" element={<MagStormDashboardPage />} />
             <Route path="/grid-heatmap" element={<GridRiskMapPage />} />
             <Route path="/flare-impact" element={<SolarFlareImpactPage />} />
+            <Route path="/replay" element={<ReplayPage />} />
             <Route path="/solar-flare-impact" element={<Navigate to="/flare-impact" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -80,6 +86,7 @@ export default function App() {
       <ChatAssistant />
       </VoiceProvider>
       </TelemetryProvider>
+      </ReplayProvider>
       </MagStormProvider>
       </SolarPredictionProvider>
     </div>

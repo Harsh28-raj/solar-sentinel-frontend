@@ -10,6 +10,7 @@ const links = [
   { to: '/grid-heatmap', label: 'Grid Heatmap' },
   { to: '/flare-impact', label: 'Flare Impact' },
   { to: '/analytics', label: 'Earth Threat Center' },
+  { to: '/replay', label: 'Storm Replay' },
 ]
 
 export default function Sidebar() {
