@@ -1,12 +1,14 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
-import EarthScene from '../components/EarthScene'
 import PageTransition from '../components/PageTransition'
 import { useTelemetry } from '../context/TelemetryContext'
 import { useViewMode } from '../context/ViewModeContext'
 import '../styles/home.css'
 import { shortFlareClass } from '../utils/risk'
+
+// Three.js is ~700 kB: load it after the text and live numbers have painted
+const EarthScene = lazy(() => import('../components/EarthScene'))
 
 function Stat({ label, value }) {
   return (
@@ -18,7 +20,7 @@ function Stat({ label, value }) {
 }
 
 export default function HomePage() {
-  const { solarWindSpeed, kpIndex, flareClass, stormEta, lastUpdated, loading } = useTelemetry()
+  const { solarWindSpeed, kpIndex, flareClass, stormEta, lastUpdated, loading, flareLoading } = useTelemetry()
   const { isOperator } = useViewMode()
 
   const stats = useMemo(
@@ -33,14 +35,14 @@ export default function HomePage() {
       },
       {
         label: 'Flare Class',
-        value: flareClass != null ? shortFlareClass(flareClass) : loading ? 'Syncing…' : 'Unavailable',
+        value: flareClass != null ? shortFlareClass(flareClass) : flareLoading ? 'Syncing…' : 'Unavailable',
       },
       {
         label: 'Storm ETA',
         value: stormEta != null ? String(stormEta) : loading ? 'Syncing…' : 'Unavailable',
       },
     ],
-    [solarWindSpeed, kpIndex, flareClass, stormEta, loading]
+    [solarWindSpeed, kpIndex, flareClass, stormEta, loading, flareLoading]
   )
 
   const updatedDisplay = lastUpdated
@@ -53,7 +55,9 @@ export default function HomePage() {
     <PageTransition>
       <div className="home">
         <div className="canvasWrap">
-          <EarthScene className="canvasWrap" />
+          <Suspense fallback={<div className="canvasWrap earth-placeholder" aria-hidden />}>
+            <EarthScene className="canvasWrap" />
+          </Suspense>
         </div>
 
         <div className="homeOverlay">

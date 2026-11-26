@@ -83,3 +83,15 @@
   color: var(--muted2);
   font-size: 12px;
 }
+
+/* Shown while the 3D Earth chunk loads */
+.earth-placeholder {
+  background: radial-gradient(circle at 62% 50%, rgba(37, 99, 235, 0.35) 0, rgba(30, 58, 138, 0.25) 22%, transparent 42%);
+  animation: earth-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes earth-breathe {
+  50% {
+    opacity: 0.6;
+  }
+}
