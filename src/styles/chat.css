@@ -2,8 +2,8 @@
 
 .chat-launcher {
   position: fixed;
-  right: 18px;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  left: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 9001;
   display: inline-flex;
   align-items: center;
@@ -34,8 +34,8 @@
 
 .chat-panel {
   position: fixed;
-  right: 18px;
-  bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  left: 18px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   z-index: 9001;
   width: min(400px, calc(100vw - 24px));
   height: min(560px, calc(100svh - 170px));
@@ -48,7 +48,7 @@
   -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  transform-origin: bottom right;
+  transform-origin: bottom left;
 }
 
 .chat-header {
@@ -325,6 +325,6 @@
     right: 12px;
     left: 12px;
     width: auto;
-    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
 }
