@@ -9,6 +9,7 @@ import specularTexture from '../assets/textures/earth/specular.webp'
 import { riskColorThree } from '../utils/risk'
 
 const EARTH_RADIUS = 5.25
+const MARKER_REF_DISTANCE = 9 // larger = smaller markers; ~8-10 px on screen at any zoom
 
 function toOrbitType(text) {
   if (!text) return 'LEO'
@@ -381,6 +382,7 @@ export default function GlobeRiskScene({
 
     const clock = new THREE.Clock()
 
+    const markerWorldPos = new THREE.Vector3()
     const animate = () => {
       rafRef.current = requestAnimationFrame(animate)
       const delta = clock.getDelta()
@@ -393,6 +395,12 @@ export default function GlobeRiskScene({
       let activeTarget = null
 
       satObjectsRef.current.forEach((obj) => {
+        // Constant on-screen size: GEO/MEO satellites sit close to the camera and would
+        // otherwise balloon. Scale by distance to the camera (reference ≈ a LEO satellite).
+        obj.mesh.getWorldPosition(markerWorldPos)
+        const k = Math.max(0.08, Math.min(1.3, camera.position.distanceTo(markerWorldPos) / MARKER_REF_DISTANCE))
+        obj.hitMesh.scale.setScalar(k)
+
         const isSelected =
           currentSel &&
           (currentSel.id === obj.satellite.id || currentSel.name === obj.satellite.name)
@@ -400,7 +408,7 @@ export default function GlobeRiskScene({
         if (isSelected) {
           activeTarget = obj
           const pulse = 0.5 + 0.5 * Math.sin(elapsed * 8)
-          obj.mesh.scale.setScalar(1.5 + pulse * 0.4)
+          obj.mesh.scale.setScalar((1.5 + pulse * 0.4) * k)
           obj.mesh.material.emissive.setHex(0x00f0ff)
           obj.mesh.material.emissiveIntensity = 3.0 + pulse * 2.0
           obj.mesh.material.opacity = 1.0
@@ -417,13 +425,13 @@ export default function GlobeRiskScene({
           if (obj.satellite.level === 'high' || obj.satellite.level === 'medium') {
             const pulse = 0.5 + 0.5 * Math.sin(elapsed * (obj.satellite.level === 'high' ? 7 : 4))
             const s = (obj.satellite.level === 'high' ? 1.0 : 0.9) + pulse * 0.45
-            obj.mesh.scale.setScalar(s)
+            obj.mesh.scale.setScalar((s) * k)
             obj.mesh.material.opacity = 0.7 + 0.3 * pulse
             obj.mesh.material.emissive.set(obj.satellite.color)
             obj.mesh.material.emissiveIntensity =
               obj.satellite.level === 'high' ? 1.5 + pulse : 1.1 + pulse * 0.5
           } else {
-            obj.mesh.scale.setScalar(0.9)
+            obj.mesh.scale.setScalar((0.9) * k)
             obj.mesh.material.opacity = 0.95
             obj.mesh.material.emissive.set(obj.satellite.color)
             obj.mesh.material.emissiveIntensity = 0.9
