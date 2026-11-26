@@ -6,6 +6,7 @@ import { SolarPredictionProvider } from './context/SolarPredictionContext'
 import { TelemetryProvider } from './context/TelemetryContext'
 import { VoiceProvider } from './context/VoiceContext'
 import StormVoiceAlert from './components/StormVoiceAlert'
+import ChatAssistant from './components/ChatAssistant'
 
 import HomePage from './pages/HomePage'
 
@@ -76,6 +77,7 @@ export default function App() {
         </AnimatePresence>
       </Suspense>
       <StormVoiceAlert />
+      <ChatAssistant />
       </VoiceProvider>
       </TelemetryProvider>
       </MagStormProvider>
