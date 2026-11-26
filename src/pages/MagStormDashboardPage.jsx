@@ -11,6 +11,7 @@ import { useMagStormMode } from '../context/MagStormContext'
 import MagStormLoader from '../components/MagStormLoader'
 import { MAGSTORM_API_URL } from '../config/api'
 import { severityColor, isSevereColor } from '../utils/risk'
+import { useReplay } from '../context/ReplayContext'
 
 const API_URL = MAGSTORM_API_URL;
 
@@ -884,7 +885,10 @@ const POLL_MS = 30_000
 
 export default function MagStormDashboardPage() {
   const { mode, setMode } = useMagStormMode()
-  const [data,            setData]            = useState(null)
+  const [fetchedData,            setData]            = useState(null)
+  // Storm Replay: archived frame replaces live data while a replay is active
+  const replay = useReplay()
+  const data = replay.active ? replay.impact : fetchedData
   const [loading,         setLoading]         = useState(true)
   const [error,           setError]           = useState('')
   /* Minimum 2500ms boot sequence — loader shows until BOTH api+timer complete */
@@ -1059,10 +1063,10 @@ export default function MagStormDashboardPage() {
                     <div style={{ fontFamily: 'var(--mono)', fontSize: 13, color: accent, wordBreak: 'break-word' }}>
                       {fmtTimestamp(timestamp)}
                     </div>
-                    <div className="subtle" style={{ fontSize: 12, marginTop: 8 }}>Auto-refresh every 30 seconds</div>
+                    <div className="subtle" style={{ fontSize: 12, marginTop: 8 }}>{replay.active ? 'Archived storm data (replay)' : 'Auto-refresh every 30 seconds'}</div>
                     <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
                       <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', animation: 'mgPulse 2s ease-in-out infinite' }} />
-                      <span style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'var(--mono)', letterSpacing: '1px' }}>LIVE TELEMETRY FEED</span>
+                      <span style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'var(--mono)', letterSpacing: '1px' }}>{replay.active ? 'STORM REPLAY' : 'LIVE TELEMETRY FEED'}</span>
                     </div>
                   </div>
 
@@ -1075,7 +1079,7 @@ export default function MagStormDashboardPage() {
                         color: defconMeta.color, padding: '3px 10px', borderRadius: 999,
                         border: `1px solid ${defconMeta.color}44`, background: `${defconMeta.color}11`,
                       }}>
-                        {mode.toUpperCase()} OPS
+                        {replay.active ? 'REPLAY' : mode.toUpperCase()} OPS
                       </span>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10 }}>

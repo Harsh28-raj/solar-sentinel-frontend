@@ -9,6 +9,7 @@ import 'leaflet/dist/leaflet.css'
 import '../styles/map.css'
 import { MAGSTORM_API_URL } from '../config/api'
 import { severityColor } from '../utils/risk'
+import { useReplay } from '../context/ReplayContext'
 
 /* ── helpers ── */
 function alertColor(level) {
@@ -118,7 +119,10 @@ function RegionDetailCard({ trigger }) {
 ══════════════════════════════════════════════ */
 export default function GridRiskMapPage() {
   const { mode }                = useMagStormMode()
-  const [data, setData]         = useState(null)
+  const [fetchedData, setData]         = useState(null)
+  // Storm Replay: archived frame replaces live data while a replay is active
+  const replay = useReplay()
+  const data = replay.active ? replay.impact : fetchedData
   const [loading, setLoading]   = useState(true)
   const [error, setError]       = useState('')
   const [flyTarget, setFlyTarget] = useState(null)

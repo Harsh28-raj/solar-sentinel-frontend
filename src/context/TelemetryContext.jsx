@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react'
 import { fetchLivePrediction, fetchInfrastructureImpact } from '../utils/solarPredictionApi'
 import { fetchFullHelioRisk, pickCuratedTop50Satellites } from '../utils/helioApi'
+import { useReplay } from './ReplayContext'
 
 const TelemetryContext = createContext(null)
 
@@ -10,8 +11,8 @@ export function TelemetryProvider({ children }) {
   const [lastUpdated, setLastUpdated] = useState(null)
 
   // Real telemetry states from APIs
-  const [flareData, setFlareData] = useState(null)
-  const [infraData, setInfraData] = useState(null)
+  const [liveFlareData, setFlareData] = useState(null)
+  const [liveInfraData, setInfraData] = useState(null)
   const [satData, setSatData] = useState(null)
 
   const fetchAll = useCallback(async (signal) => {
@@ -74,6 +75,22 @@ export function TelemetryProvider({ children }) {
     }
   }, [fetchAll])
 
+  // Storm Replay: archived values replace live telemetry while a replay is active
+  const replay = useReplay()
+  let infraData = liveInfraData
+  let flareData = liveFlareData
+  if (replay.active && replay.impact) {
+    const fc = replay.frame?.flare_class
+    const letter = fc ? fc.charAt(0) : ''
+    infraData = replay.impact
+    flareData = {
+      ...(flareData || {}),
+      flare_class: fc ? `${fc} (measured, replay)` : 'No X-ray data',
+      measured_flare_class: fc ?? null,
+      risk_level: letter === 'X' ? 'CRITICAL' : letter === 'M' ? 'HIGH' : letter === 'C' ? 'MEDIUM' : 'LOW',
+    }
+  }
+
   // Derived clean fields
   const solarWindSpeed = infraData?.live_telemetry?.speed ?? null
   const kpIndex = infraData?.live_telemetry?.kp_index ?? null
@@ -97,8 +114,9 @@ export function TelemetryProvider({ children }) {
   return (
     <TelemetryContext.Provider
       value={{
-        loading,
-        error,
+        loading: replay.active ? false : loading,
+        error: replay.active ? '' : error,
+        replayActive: replay.active,
         lastUpdated,
         solarWindSpeed,
         kpIndex,
