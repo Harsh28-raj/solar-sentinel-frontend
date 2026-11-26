@@ -4,6 +4,7 @@ import { motion as Motion } from 'framer-motion'
 import EarthScene from '../components/EarthScene'
 import PageTransition from '../components/PageTransition'
 import { useTelemetry } from '../context/TelemetryContext'
+import { useViewMode } from '../context/ViewModeContext'
 import '../styles/home.css'
 import { shortFlareClass } from '../utils/risk'
 
@@ -18,6 +19,7 @@ function Stat({ label, value }) {
 
 export default function HomePage() {
   const { solarWindSpeed, kpIndex, flareClass, stormEta, lastUpdated, loading } = useTelemetry()
+  const { isOperator } = useViewMode()
 
   const stats = useMemo(
     () => [
@@ -68,8 +70,8 @@ export default function HomePage() {
                   NASA SDO, NOAA SWPC and CelesTrak, with an experimental AI flare model and spoken alerts.
                 </p>
                 <div className="heroActions">
-                  <Link className="btn" to="/dashboard">
-                    Enter Dashboard
+                  <Link className="btn btn-primary" to={isOperator ? '/dashboard' : '/today'}>
+                    {isOperator ? 'Enter Operator Dashboard' : 'See Space Weather Today'}
                   </Link>
                   <span className="pill" style={{ marginLeft: 4 }}>
                     <span
