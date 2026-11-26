@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import dayTexture from '../assets/textures/earth/day.jpg'
-import nightTexture from '../assets/textures/earth/night.png'
+import dayTexture from '../assets/textures/earth/day.webp'
+import nightTexture from '../assets/textures/earth/night.webp'
 import cloudsTexture from '../assets/textures/earth/clouds.png'
-import normalTexture from '../assets/textures/earth/normal.jpg'
-import specularTexture from '../assets/textures/earth/specular.jpg'
+import normalTexture from '../assets/textures/earth/normal.webp'
+import specularTexture from '../assets/textures/earth/specular.webp'
 import { riskColorThree } from '../utils/risk'
 
 const EARTH_RADIUS = 5.25

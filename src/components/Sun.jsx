@@ -22,11 +22,11 @@ function Sun({ radius = 4, predictionState = null }) {
   const pulsePhaseRef = useRef(0)
 
   const sunTextureUrl = useMemo(
-    () => new URL('../assets/textures/sun/surface.jpg', import.meta.url).toString(),
+    () => new URL('../assets/textures/sun/surface.webp', import.meta.url).toString(),
     []
   )
   const coronaTextureUrl = useMemo(
-    () => new URL('../assets/textures/sun/glow.jpg', import.meta.url).toString(),
+    () => new URL('../assets/textures/sun/surface.webp', import.meta.url).toString(),
     []
   )
 
