@@ -1,9 +1,32 @@
-import { Suspense } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useEffect } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, Stars } from '@react-three/drei'
 import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import Sun from './Sun'
 import EarthWithSatellites from './EarthWithSatellites'
+
+// Earth orbits at 11.5 units (+ its satellites); keep the whole orbit in frame.
+const ORBIT_EXTENT = 13.2
+const VIEW_DIRECTION = [0, 0.42, 1] // slightly above the orbital plane
+
+/** Places the camera so the full Earth orbit fits the canvas at any aspect ratio. */
+function FitOrbitToView() {
+  const { camera, size, controls } = useThree()
+  useEffect(() => {
+    const halfFov = (camera.fov * Math.PI) / 360
+    const aspect = size.width / Math.max(1, size.height)
+    // distance needed horizontally and vertically (the orbit is seen as an ellipse from above)
+    const dWidth = ORBIT_EXTENT / (Math.tan(halfFov) * aspect)
+    const dHeight = (ORBIT_EXTENT * 0.62) / Math.tan(halfFov)
+    const d = Math.max(dWidth, dHeight) * 1.05
+    const len = Math.hypot(...VIEW_DIRECTION)
+    camera.position.set((VIEW_DIRECTION[0] / len) * d, (VIEW_DIRECTION[1] / len) * d, (VIEW_DIRECTION[2] / len) * d)
+    camera.lookAt(0, 0, 0)
+    camera.updateProjectionMatrix()
+    controls?.update?.()
+  }, [camera, size.width, size.height, controls])
+  return null
+}
 
 /**
  * SolarSystemScene.jsx
@@ -41,7 +64,7 @@ function SolarSystemScene({ className, satellites = null, predictionState = null
           <ambientLight intensity={0.14} color="#9fb4ff" />
 
           {/* Sun receives prediction state — controls glow, pulse, and hotspot */}
-          <Sun radius={4} predictionState={predictionState} />
+          <Sun radius={3} predictionState={predictionState} />
 
           <EarthWithSatellites satellites={satellites} />
 
@@ -56,13 +79,15 @@ function SolarSystemScene({ className, satellites = null, predictionState = null
           </EffectComposer>
         </Suspense>
 
+        <FitOrbitToView />
+
         <OrbitControls
           makeDefault
           enablePan
           enableZoom
           enableRotate
           minDistance={4}
-          maxDistance={30}
+          maxDistance={60}
           target={[0, 0, 0]}
           dampingFactor={0.08}
           rotateSpeed={0.56}

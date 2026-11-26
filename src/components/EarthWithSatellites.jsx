@@ -10,8 +10,15 @@ import specularTexture from '../assets/textures/earth/specular.webp'
 import { fetchHelioRiskSatellites, pickHelioModelSatellites } from '../utils/helioApi'
 import { riskColorThree } from '../utils/risk'
 
-const EARTH_RADIUS = 0.78
+const EARTH_RADIUS = 1.0
 const EARTH_ORBIT_RADIUS = 11.5
+
+const orbitPathGeometry = new THREE.BufferGeometry().setFromPoints(
+  Array.from({ length: 256 }, (_, i) => {
+    const t = (i / 256) * Math.PI * 2
+    return new THREE.Vector3(Math.cos(t) * EARTH_ORBIT_RADIUS, 0, Math.sin(t) * EARTH_ORBIT_RADIUS)
+  }),
+)
 const EARTH_ORBIT_SPEED = 0.08
 const EARTH_ROTATION_SPEED = 0.46
 
@@ -201,6 +208,13 @@ function EarthWithSatellites({ satellites = null }) {
   })
 
   return (
+    <>
+    {/* Earth's orbital path (same 0.12 rad tilt as the orbit pivot) */}
+    <group rotation={[0.12, 0, 0]}>
+      <lineLoop geometry={orbitPathGeometry}>
+        <lineBasicMaterial color="#60a5fa" transparent opacity={0.28} />
+      </lineLoop>
+    </group>
     <group ref={orbitPivotRef}>
       <group position={[EARTH_ORBIT_RADIUS, 0, 0]}>
         <group ref={earthAxisRef}>
@@ -263,6 +277,7 @@ function EarthWithSatellites({ satellites = null }) {
         </group>
       </group>
     </group>
+    </>
   )
 }
 
