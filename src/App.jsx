@@ -6,6 +6,9 @@ import { SolarPredictionProvider } from './context/SolarPredictionContext'
 import { TelemetryProvider } from './context/TelemetryContext'
 import { VoiceProvider } from './context/VoiceContext'
 import { ReplayProvider } from './context/ReplayContext'
+import { ViewModeProvider } from './context/ViewModeContext'
+import { AlertsProvider } from './context/AlertsContext'
+import { AlertToasts } from './components/AlertCenter'
 import ReplayBanner from './components/ReplayBanner'
 import StormVoiceAlert from './components/StormVoiceAlert'
 import ChatAssistant from './components/ChatAssistant'
@@ -21,6 +24,7 @@ const MagStormDashboardPage = lazy(() => import('./pages/MagStormDashboardPage')
 const GridRiskMapPage = lazy(() => import('./pages/GridRiskMapPage'))
 const SolarFlareImpactPage = lazy(() => import('./pages/SolarFlareImpactPage'))
 const ReplayPage = lazy(() => import('./pages/ReplayPage'))
+const TodayPage = lazy(() => import('./pages/TodayPage'))
 
 function Loading() {
   return (
@@ -61,6 +65,8 @@ export default function App() {
       <MagStormProvider>
       <ReplayProvider>
       <TelemetryProvider>
+      <AlertsProvider>
+      <ViewModeProvider>
       <VoiceProvider>
       <ReplayBanner />
       <Suspense fallback={<Loading />}>
@@ -77,6 +83,7 @@ export default function App() {
             <Route path="/grid-heatmap" element={<GridRiskMapPage />} />
             <Route path="/flare-impact" element={<SolarFlareImpactPage />} />
             <Route path="/replay" element={<ReplayPage />} />
+            <Route path="/today" element={<TodayPage />} />
             <Route path="/solar-flare-impact" element={<Navigate to="/flare-impact" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -84,7 +91,10 @@ export default function App() {
       </Suspense>
       <StormVoiceAlert />
       <ChatAssistant />
+      <AlertToasts />
       </VoiceProvider>
+      </ViewModeProvider>
+      </AlertsProvider>
       </TelemetryProvider>
       </ReplayProvider>
       </MagStormProvider>

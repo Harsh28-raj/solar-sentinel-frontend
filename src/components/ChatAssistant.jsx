@@ -84,6 +84,17 @@ export default function ChatAssistant() {
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
+  // Other components can open the panel (and ask a question) via openSentinel()
+  const pendingQuestion = useRef(null)
+  useEffect(() => {
+    const onOpen = (e) => {
+      setOpen(true)
+      if (e.detail?.question) pendingQuestion.current = e.detail.question
+    }
+    window.addEventListener('ss:open-chat', onOpen)
+    return () => window.removeEventListener('ss:open-chat', onOpen)
+  }, [])
+
   const send = useCallback(
     async (text) => {
       const question = text.trim().slice(0, MAX_CHARS)
@@ -113,6 +124,14 @@ export default function ChatAssistant() {
     },
     [messages, sending],
   )
+
+  useEffect(() => {
+    if (open && pendingQuestion.current && status.enabled !== false) {
+      const q = pendingQuestion.current
+      pendingQuestion.current = null
+      send(q)
+    }
+  }, [open, send, status.enabled])
 
   const onKeyDown = (e) => {
     // IME-safe Enter: don't send while composing (e.g. Hindi/Japanese input methods)
