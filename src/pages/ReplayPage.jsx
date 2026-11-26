@@ -7,6 +7,7 @@ import { Activity, Gauge, History, Play, Radiation, Sun, Wind, Zap } from 'lucid
 import PageTransition from '../components/PageTransition'
 import Sidebar from '../components/Sidebar'
 import Topbar from '../components/Topbar'
+import AnimatedNumber from '../components/AnimatedNumber'
 import '../components/Charts' // registers the base Chart.js components
 import { useReplay } from '../context/ReplayContext'
 import { fetchReplayEvents, formatReplayTime, scaleColor } from '../utils/replayApi'
@@ -76,7 +77,7 @@ function Kpi({ icon, label, value, unit, sub, color }) {
         <Icon size={14} aria-hidden /> {label}
       </span>
       <span className="replay-kpi-value num" style={{ color }}>
-        {value ?? '—'}
+        {value == null || /^[ABCMX]\d/.test(String(value)) ? value ?? '—' : <AnimatedNumber value={value} />}
         {value != null && unit && <small>{unit}</small>}
       </span>
       <span className="replay-kpi-sub">{sub}</span>

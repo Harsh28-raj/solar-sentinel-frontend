@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
 import PageTransition from '../components/PageTransition'
+import AnimatedNumber from '../components/AnimatedNumber'
 import { useTelemetry } from '../context/TelemetryContext'
 import { useViewMode } from '../context/ViewModeContext'
 import '../styles/home.css'
@@ -14,7 +15,9 @@ function Stat({ label, value }) {
   return (
     <div className="statItem">
       <div className="statLabel">{label}</div>
-      <div className="statValue">{value}</div>
+      <div className="statValue">
+        {/^[A-Z]-?Class|^[ABCMX]\d/.test(String(value)) ? value : <AnimatedNumber value={value} />}
+      </div>
     </div>
   )
 }

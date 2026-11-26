@@ -5,6 +5,7 @@ import PageTransition from '../components/PageTransition'
 import Sidebar from '../components/Sidebar'
 import Topbar from '../components/Topbar'
 import L1Scene from '../components/science/L1Scene'
+import AnimatedNumber from '../components/AnimatedNumber'
 import '../components/Charts' // registers Chart.js components
 import { useTelemetry } from '../context/TelemetryContext'
 import { useViewMode } from '../context/ViewModeContext'
@@ -267,7 +268,7 @@ export default function SciencePage() {
 
             <Chapter n={2} id="eta" title="How much warning do we get?" lead="Warning time = distance ÷ solar-wind speed.">
               <div className="sci-bigstat">
-                <span className="num">{etaMin ?? '—'}</span>
+                <AnimatedNumber className="num" value={etaMin ?? '—'} />
                 <small>minutes from L1 to Earth at {fmt(live.v)} km/s{live.replay && live.v == null ? ' (no L1 measurement in this hour)' : ''}</small>
               </div>
               <Simple>
@@ -391,7 +392,7 @@ export default function SciencePage() {
 
             <Chapter n={5} id="kp" title="Geomagnetic storms and the forecast" lead="Kp (0–9) measures how disturbed Earth's magnetic field is; NOAA turns it into the G-scale.">
               <div className="sci-bigstat">
-                <span className="num">{live.kp != null ? live.kp.toFixed(1) : '—'}</span>
+                <AnimatedNumber className="num" value={live.kp != null ? live.kp.toFixed(1) : '—'} />
                 <small>Kp now · {g ? `G${g} storm` : 'no storm (below G1)'}</small>
               </div>
               {kpChart && !live.replay && (

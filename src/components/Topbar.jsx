@@ -1,12 +1,13 @@
 import { useMemo } from 'react'
 import { useTelemetry } from '../context/TelemetryContext'
+import AnimatedNumber from './AnimatedNumber'
 
 function StatusPill({ label, value, color }) {
   return (
     <div className="pill" title={label}>
       <span className="pill-dot" style={{ background: color }} />
       <span style={{ color: 'var(--muted)', fontSize: 12 }}>{label}</span>
-      <span style={{ fontWeight: 650 }}>{value}</span>
+      <AnimatedNumber value={value} className="num" />
     </div>
   )
 }
