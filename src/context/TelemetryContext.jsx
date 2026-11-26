@@ -5,45 +5,84 @@ import { useReplay } from './ReplayContext'
 
 const TelemetryContext = createContext(null)
 
+// Last good readings, shown instantly on the next visit while fresh data loads
+// (stale-while-revalidate). The satellite list is too large to keep here.
+const SNAPSHOT_KEY = 'solarSentinel.telemetrySnapshot.v1'
+const SNAPSHOT_MAX_AGE_MS = 6 * 60 * 60 * 1000
+
+function readSnapshot() {
+  try {
+    const snap = JSON.parse(window.localStorage.getItem(SNAPSHOT_KEY) || 'null')
+    return snap && Date.now() - snap.savedAt < SNAPSHOT_MAX_AGE_MS ? snap : null
+  } catch {
+    return null
+  }
+}
+
+function writeSnapshot(patch) {
+  try {
+    const prev = readSnapshot() || {}
+    window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ ...prev, ...patch, savedAt: Date.now() }))
+  } catch {
+    /* storage full or unavailable: the app still works without the snapshot */
+  }
+}
+
 export function TelemetryProvider({ children }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [lastUpdated, setLastUpdated] = useState(null)
 
   // Real telemetry states from APIs
-  const [liveFlareData, setFlareData] = useState(null)
-  const [liveInfraData, setInfraData] = useState(null)
+  const [snapshot] = useState(readSnapshot)
+  const [liveFlareData, setFlareData] = useState(() => snapshot?.flare ?? null)
+  const [liveInfraData, setInfraData] = useState(() => snapshot?.infra ?? null)
   const [satData, setSatData] = useState(null)
+  const [flareLoading, setFlareLoading] = useState(true)
 
   const fetchAll = useCallback(async (signal) => {
     setLoading(true)
     setError('')
 
+    // Each source updates the UI as soon as it answers, so a slow AI prediction
+    // never holds back solar wind / Kp; errors are summarised once all settle.
     const results = await Promise.allSettled([
-      fetchLivePrediction(),
-      fetchInfrastructureImpact('live', signal),
-      fetchFullHelioRisk(signal),
+      fetchLivePrediction()
+        .then((v) => {
+          setFlareData(v)
+          return v
+        })
+        .finally(() => setFlareLoading(false)),
+      fetchInfrastructureImpact('live', signal).then((v) => {
+        setInfraData(v)
+        setLoading(false)
+        return v
+      }),
+      fetchFullHelioRisk(signal).then((v) => {
+        setSatData(v)
+        return v
+      }),
     ])
 
     let errCount = 0
     let errMsgs = []
 
     if (results[0].status === 'fulfilled') {
-      setFlareData(results[0].value)
+      writeSnapshot({ flare: results[0].value })
     } else {
       errCount++
       errMsgs.push('Solar Flare AI offline')
     }
 
     if (results[1].status === 'fulfilled') {
-      setInfraData(results[1].value)
+      writeSnapshot({ infra: results[1].value })
     } else {
       errCount++
       errMsgs.push('Infrastructure API offline')
     }
 
     if (results[2].status === 'fulfilled') {
-      setSatData(results[2].value)
+      /* already applied */
     } else {
       errCount++
       errMsgs.push('Helio Risk API offline')
@@ -117,6 +156,7 @@ export function TelemetryProvider({ children }) {
         loading: replay.active ? false : loading,
         error: replay.active ? '' : error,
         replayActive: replay.active,
+        flareLoading: replay.active ? false : flareLoading,
         lastUpdated,
         solarWindSpeed,
         kpIndex,
