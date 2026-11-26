@@ -25,6 +25,7 @@ const GridRiskMapPage = lazy(() => import('./pages/GridRiskMapPage'))
 const SolarFlareImpactPage = lazy(() => import('./pages/SolarFlareImpactPage'))
 const ReplayPage = lazy(() => import('./pages/ReplayPage'))
 const TodayPage = lazy(() => import('./pages/TodayPage'))
+const SciencePage = lazy(() => import('./pages/SciencePage'))
 
 function Loading() {
   return (
@@ -84,6 +85,7 @@ export default function App() {
             <Route path="/flare-impact" element={<SolarFlareImpactPage />} />
             <Route path="/replay" element={<ReplayPage />} />
             <Route path="/today" element={<TodayPage />} />
+            <Route path="/science" element={<SciencePage />} />
             <Route path="/solar-flare-impact" element={<Navigate to="/flare-impact" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
