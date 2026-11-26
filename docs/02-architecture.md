@@ -55,6 +55,9 @@ Full request and response reference: [backend docs/API.md](https://github.com/Ha
 | `/grid-heatmap` | | ● | | direct, polls every 30 s |
 | `/flare-impact` | ● | ● | ● | `solarPredictionApi`, `helioApi` |
 | `/analytics` | ● | ● | ● | direct, auto-refresh |
+| `/today` | | ● | ● | `TelemetryContext`, briefing, `AlertsContext` |
+| `/science` | ● | ● | ● | `TelemetryContext`, briefing, NOAA Kp forecast + mag field (browser) |
+| `/replay` | | ● | | `ReplayContext` → `/api/v1/replay/*` |
 
 The top bar on every page reads live values from `TelemetryContext`.
 
@@ -66,9 +69,13 @@ The top bar on every page reads live values from `TelemetryContext`.
 | `SolarPredictionContext` | The current AI prediction, its source (live or upload), backend health | "Predict Live" caches one result per 15-minute window in `localStorage`, matching SDO's image cadence |
 | `MagStormContext` | `live` or `simulation` mode | Shared by MagStorm, Grid Heatmap and the voice alarm |
 | `VoiceContext` | Voice on/off, playback state | See [06-voice-elevenlabs.md](06-voice-elevenlabs.md) |
+| `ReplayContext` | Active Storm Replay, current frame, playback | While active, its frame replaces live data in `TelemetryContext`, MagStorm and Grid Heatmap; a REPLAY banner shows on every page |
+| `AlertsContext` | Alert feed, toasts, preferences | Raises one alert per condition and level from live data or the replay frame |
+| `ViewModeContext` | `public` or `operator` | Chooses sidebar links and how much detail pages show; stored in the browser |
 
 ## Resilience
 
 - **Cold starts:** Render's free plan sleeps idle services, so the first call can take up to 60 s. Pages show loading states, and `TelemetryContext` reports which API is offline.
+- **Speed:** each API updates the UI as soon as it answers; the last good readings are cached in the browser for an instant first paint; page code is prefetched when the browser is idle; textures are WebP.
 - **Partial failure:** every page renders with whatever APIs answered. Errors are shown, not hidden behind fake values.
 - **Deep links:** `vercel.json` rewrites every non-`/api/` path to `index.html`, so refreshing `/magstorm` works.

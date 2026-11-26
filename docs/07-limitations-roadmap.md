@@ -9,16 +9,21 @@
 | Grid & aviation | Fixed tables selected by Kp, not physical models of induced currents | Illustrative impact, labelled rule-based |
 | Satellite risk | Heuristic weights, not fitted to real anomaly data | Each score shows its factors |
 | TLE data | Render can't reach CelesTrak, so positions use a bundled snapshot | Accurate to a few km per day of snapshot age. Refresh weekly |
-| Hosting | Render free plan sleeps after 15 min idle | First load after idle takes 30–60 s |
+| Hosting | Render free plan sleeps after 15 min idle | First load after idle takes 30–60 s (use the keep-alive script around demos) |
 | Bundle size | Three.js chunks are over 500 kB | Slower first load on mobile |
 | Code health | Some pages are over 1,000 lines with heavy inline styles; 12 lint warnings (hooks) | Harder to maintain |
 
 ## Roadmap
 
+### Done (Nov 2026)
+- **Storm Replay** of three real historic storms through the same rules as live data.
+- **NOAA 3-day Kp forecast** and observed week on the Mission Science page.
+- **Public / Operator views**, in-page **alerts** with browser notifications, **Sentinel assistant** with guardrails.
+- Speed: WebP textures, lazy 3D, per-source loading, cached snapshot, prefetching; backend caching (optional Redis) and gzip.
+
 ### Next
-- **Storm replay:** replay a real historical event (e.g. the May 2024 G5 storm) hour by hour through the same pipelines, with voice narration.
-- **NOAA 3-day Kp forecast panel:** show NOAA's official forecast alongside current conditions.
-- **7-day history charts** for Kp, X-ray flux and solar wind (NOAA already serves 7 days).
+- Push notifications when the site is closed (service worker + push server).
+- Voice narration of replay milestones.
 
 ### Later
 - **AI track record:** store each live AI estimate with NOAA's measurement, and show running accuracy.

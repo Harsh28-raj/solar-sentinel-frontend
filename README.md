@@ -11,6 +11,9 @@ This repository is the **frontend** (React + Vite, deployed on Vercel). The APIs
 | Module | Route | What it does |
 |---|---|---|
 | Home | `/` | 3D Earth with live solar wind, Kp, flare class and storm ETA |
+| Space Weather Today *(Public)* | `/today` | Plain-language status, Kp gauge, active alerts, and what it means for flights, GPS, power, satellites and aurora |
+| How It Works / Mission Science | `/science` | Animated Sun–L1–Earth scene and every calculation with live values (equations in Operator view), NOAA 3-day Kp forecast |
+| Storm Replay | `/replay` | Real archived storms (1989, 2003, 2024) replayed hour by hour through the live rules, with charts and milestones |
 | Dashboard | `/dashboard` | Live status cards, spoken briefing, satellite risk leaderboard, AI flare prediction |
 | HelioStar | `/satellites` | ~875 real satellites with live positions; search, filter and an explainable risk score |
 | Solar System | `/solar-system` | 3D Sun–Earth scene driven by the latest AI flare estimate |
@@ -21,6 +24,8 @@ This repository is the **frontend** (React + Vite, deployed on Vercel). The APIs
 | Earth Threat Center | `/analytics` | One view combining all three backends |
 | Voice | every page | ElevenLabs spoken briefing and storm-change alarms |
 | Sentinel assistant | every page | Chatbot (Groq) that answers from live data, with prompt-injection guardrails |
+| Alerts | every page | Toasts, bell feed and optional browser notifications for G1+ storms, M/X flares, S1+ radiation storms, critical satellites |
+| Public / Operator views | sidebar | Switch between plain-language pages and the full operator toolset |
 
 ## Architecture
 
