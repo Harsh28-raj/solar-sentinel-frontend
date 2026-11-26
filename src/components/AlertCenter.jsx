@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion as Motion } from 'framer-motion'
 import { AlertTriangle, Bell, BellRing, X } from 'lucide-react'
 import { useAlerts } from '../context/AlertsContext'
+import { useReplay } from '../context/ReplayContext'
 import '../styles/alerts.css'
 
 const CATEGORY_LABELS = {
@@ -20,13 +22,38 @@ function timeLabel(iso) {
 export function AlertBell() {
   const { feed, unread, markRead, prefs, setPrefs, requestBrowserPermission } = useAlerts()
   const [open, setOpen] = useState(false)
+  const replay = useReplay()
   const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'))
   const ref = useRef(null)
+  const panelRef = useRef(null)
+  const [pos, setPos] = useState(null)
+
+  // The panel is portalled to <body> (so the sidebar or a 3D canvas can't clip it)
+  // and placed next to the bell, kept inside the viewport.
+  useLayoutEffect(() => {
+    if (!open) return undefined
+    const place = () => {
+      const r = ref.current?.getBoundingClientRect()
+      if (!r) return
+      const width = Math.min(340, window.innerWidth - 24)
+      const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12))
+      const top = r.bottom + 8
+      setPos({ top, left, width, maxHeight: Math.max(240, window.innerHeight - top - 12) })
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open])
 
   useEffect(() => {
     if (!open) return undefined
     markRead()
-    const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false)
+    const onDown = (e) =>
+      ref.current && !ref.current.contains(e.target) && !panelRef.current?.contains(e.target) && setOpen(false)
     const onKey = (e) => e.key === 'Escape' && setOpen(false)
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
@@ -51,9 +78,12 @@ export function AlertBell() {
         {unread > 0 && <span className="alert-badge">{unread > 9 ? '9+' : unread}</span>}
       </button>
 
+      {createPortal(
       <AnimatePresence>
-        {open && (
+        {open && pos && (
           <Motion.div
+            ref={panelRef}
+            style={{ top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}
             className="alert-panel"
             role="dialog"
             aria-label="Space-weather alerts"
@@ -64,7 +94,7 @@ export function AlertBell() {
           >
             <header>
               <strong>Alerts</strong>
-              <span>{prefs.enabled ? 'Watching live data' : 'Paused'}</span>
+              <span>{!prefs.enabled ? 'Paused' : replay.active ? 'Watching the replay' : 'Watching live data'}</span>
             </header>
 
             <ul className="alert-feed">
@@ -110,7 +140,9 @@ export function AlertBell() {
             </div>
           </Motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body,
+      )}
     </div>
   )
 }
