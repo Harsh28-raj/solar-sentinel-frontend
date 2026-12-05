@@ -182,6 +182,11 @@ export default function TodayPage() {
                 <h2>{status.word}</h2>
                 <p>{status.line}</p>
                 {briefing?.summary && !view.replay && <p className="today-summary">{briefing.summary}</p>}
+                {briefing?._via === 'graftcode' && !view.replay && (
+                  <span className="today-via" title="Fetched by calling the Python SpaceWeather.get_daily_briefing method directly over Graftcode, with no REST endpoint">
+                    Live from the Python backend via Graftcode
+                  </span>
+                )}
               </div>
               <KpGauge kp={view.kp} />
             </Motion.section>

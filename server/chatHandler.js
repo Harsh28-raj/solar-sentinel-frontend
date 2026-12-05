@@ -22,6 +22,7 @@ import {
   buildDataMessage,
   wrapUserQuestion,
 } from './chatPrompt.js'
+import { callSpaceWeather } from './graftSpaceWeather.js'
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const DEFAULTS = {
@@ -90,11 +91,26 @@ async function getJson(url, timeoutMs = 15000) {
   return res.json()
 }
 
+// Python methods on the magstorm backend, called through Graftcode (no REST layer).
+// REST stays as a per-call fallback so the assistant keeps working if Graftcode is down.
+const transport = { magstorm: 'graftcode' }
+
+async function graftOrRest(cfg, method, args, restUrl) {
+  try {
+    return await callSpaceWeather(cfg.graftWsUrl, method, ...args)
+  } catch (err) {
+    console.warn(`[chat] Graftcode ${method} failed, using REST:`, err.message)
+    transport.magstorm = 'rest'
+    return getJson(restUrl)
+  }
+}
+
 async function loadLiveData(cfg) {
   if (liveCache.data && Date.now() - liveCache.at < LIVE_CACHE_MS) return liveCache.data
+  transport.magstorm = 'graftcode'
   const [impact, briefing, helio] = await Promise.allSettled([
-    getJson(`${cfg.magstormUrl}/api/v1/infrastructure/impact?mode=live`),
-    getJson(`${cfg.magstormUrl}/api/v1/briefing`),
+    graftOrRest(cfg, 'getStormImpact', ['live'], `${cfg.magstormUrl}/api/v1/infrastructure/impact?mode=live`),
+    graftOrRest(cfg, 'getDailyBriefing', [], `${cfg.magstormUrl}/api/v1/briefing`),
     getJson(`${cfg.satelliteUrl}/api/helio-risk`, 25000),
   ])
   const val = (r) => (r.status === 'fulfilled' ? r.value : null)
@@ -104,6 +120,7 @@ async function loadLiveData(cfg) {
 
   const data = {
     fetched_at_utc: new Date().toISOString(),
+    fetched_via: { geomagnetic_and_briefing: transport.magstorm },
     geomagnetic: im
       ? {
           kp_index: im.live_telemetry?.kp_index ?? null,
@@ -223,6 +240,9 @@ export function createChatHandler(env = {}) {
   const cfg = {
     apiKey: env.GROQ_API_KEY || '',
     magstormUrl: (env.MAGSTORM_API_URL || DEFAULTS.MAGSTORM_API_URL).replace(/\/$/, ''),
+    graftWsUrl:
+      env.GRAFT_WS_URL ||
+      `${(env.MAGSTORM_API_URL || DEFAULTS.MAGSTORM_API_URL).replace(/\/$/, '').replace(/^http/, 'ws')}/ws`,
     satelliteUrl: (env.SATELLITE_API_URL || env.VITE_SATELLITE_API_URL || DEFAULTS.SATELLITE_API_URL).replace(/\/$/, ''),
   }
 
@@ -296,7 +316,7 @@ export function createChatHandler(env = {}) {
       return json(200, { answer: verdict.reason === 'empty' ? REFUSALS.unavailable : REFUSALS.leak, guarded: true, reason: `output-${verdict.reason}` })
     }
 
-    return json(200, { answer, guarded: false, data_time: live.fetched_at_utc })
+    return json(200, { answer, guarded: false, data_time: live.fetched_at_utc, data_via: live.fetched_via })
   }
 }
 
