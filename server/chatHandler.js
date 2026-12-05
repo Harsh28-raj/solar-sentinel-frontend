@@ -93,7 +93,7 @@ async function getJson(url, timeoutMs = 15000) {
 
 // Python methods on the magstorm backend, called through Graftcode (no REST layer).
 // REST stays as a per-call fallback so the assistant keeps working if Graftcode is down.
-const transport = { magstorm: 'graftcode' }
+const transport = { magstorm: 'graftcode', error: null }
 
 async function graftOrRest(cfg, method, args, restUrl) {
   try {
@@ -101,6 +101,7 @@ async function graftOrRest(cfg, method, args, restUrl) {
   } catch (err) {
     console.warn(`[chat] Graftcode ${method} failed, using REST:`, err.message)
     transport.magstorm = 'rest'
+    transport.error = String(err?.message || err).slice(0, 300)
     return getJson(restUrl)
   }
 }
@@ -108,6 +109,7 @@ async function graftOrRest(cfg, method, args, restUrl) {
 async function loadLiveData(cfg) {
   if (liveCache.data && Date.now() - liveCache.at < LIVE_CACHE_MS) return liveCache.data
   transport.magstorm = 'graftcode'
+  transport.error = null
   const [impact, briefing, helio] = await Promise.allSettled([
     graftOrRest(cfg, 'getStormImpact', ['live'], `${cfg.magstormUrl}/api/v1/infrastructure/impact?mode=live`),
     graftOrRest(cfg, 'getDailyBriefing', [], `${cfg.magstormUrl}/api/v1/briefing`),
@@ -316,7 +318,12 @@ export function createChatHandler(env = {}) {
       return json(200, { answer: verdict.reason === 'empty' ? REFUSALS.unavailable : REFUSALS.leak, guarded: true, reason: `output-${verdict.reason}` })
     }
 
-    return json(200, { answer, guarded: false, data_time: live.fetched_at_utc, data_via: live.fetched_via })
+    return json(200, {
+      answer,
+      guarded: false,
+      data_time: live.fetched_at_utc,
+      data_via: { ...live.fetched_via, ...(transport.error ? { graftcode_error: transport.error } : {}) },
+    })
   }
 }
 
