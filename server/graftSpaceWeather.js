@@ -5,6 +5,10 @@
  * magstorm backend, over one WebSocket, through the generated package
  * @graft/pypi-space-weather. No REST endpoint or DTO is written for these calls.
  */
+// The Graftcode SDK loads `ws` with a dynamic require, which Vercel's bundler cannot
+// trace. This static import makes sure `ws` ships with the serverless function.
+import 'ws'
+
 const CALL_TIMEOUT_MS = 12000
 let clientPromise = null
 
