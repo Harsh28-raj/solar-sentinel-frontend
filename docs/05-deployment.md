@@ -12,7 +12,7 @@ The frontend is deployed on **Vercel** from the `main` branch. Every push to `ma
 | Install command | `npm ci` (default) |
 | Node.js version | 20.x or newer |
 
-`vercel.json` adds the SPA rewrite (every path except `/api/*` → `index.html`), and `api/voice.js` is picked up automatically as a serverless function.
+`vercel.json` adds the SPA rewrite (every path except `/api/*` → `index.html`). `api/chat.js` and `api/voice.js` are picked up automatically as serverless functions.
 
 ## Environment variables
 

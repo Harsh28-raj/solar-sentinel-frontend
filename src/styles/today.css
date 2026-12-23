@@ -53,15 +53,6 @@
   color: var(--color-muted-foreground);
 }
 
-.today-via {
-  display: inline-block;
-  margin-top: 10px;
-  font-size: var(--text-xs, 0.75rem);
-  letter-spacing: 0.02em;
-  color: var(--color-muted-foreground);
-  opacity: 0.8;
-}
-
 .kp-gauge {
   width: 200px;
   flex: 0 0 auto;

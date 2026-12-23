@@ -11,7 +11,3 @@ export const MAGSTORM_API_URL = clean(
 export const SATELLITE_API_URL = clean(
   import.meta.env.VITE_SATELLITE_API_URL || 'https://solar-sentinel-backend-2.onrender.com'
 )
-
-// Graftcode WebSocket on the magstorm backend: the browser calls its Python methods directly.
-export const GRAFT_WS_URL =
-  import.meta.env.VITE_GRAFT_WS_URL || `${MAGSTORM_API_URL.replace(/^http/, 'ws')}/ws`

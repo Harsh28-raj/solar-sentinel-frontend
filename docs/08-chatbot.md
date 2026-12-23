@@ -18,6 +18,8 @@ Browser ── POST /api/chat {message, history} ──► chat function (Vercel
 Browser ◄── {answer, data_time, guarded} ─────────┘
 ```
 
+Each live-data request in step 5 times out after 35 s, enough for a sleeping Render service to wake up in most cases (usually 20–30 s). If a source fails, the answer uses the others and the partial data is not cached, so the next question retries it.
+
 Code: `server/chatPrompt.js` (prompt template and settings), `server/chatHandler.js` (pipeline), `api/chat.js` (Vercel entry), `src/components/ChatAssistant.jsx` (UI).
 
 ## Guardrails

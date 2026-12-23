@@ -22,7 +22,6 @@ import {
   buildDataMessage,
   wrapUserQuestion,
 } from './chatPrompt.js'
-import { callSpaceWeather } from './graftSpaceWeather.js'
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const DEFAULTS = {
@@ -34,6 +33,7 @@ const MAX_HISTORY_TURNS = 6
 const MAX_HISTORY_CHARS = 1200
 const RATE_LIMIT = { perMinute: 8, perHour: 60 }
 const LIVE_CACHE_MS = 60 * 1000
+const LIVE_TIMEOUT_MS = 35 * 1000 // waking Render services usually takes 20-30 s, and opening the site already starts it
 
 // Common injection / jailbreak phrasings. Cheap first line of defence; Prompt Guard catches the rest.
 const INJECTION_PATTERNS = [
@@ -85,35 +85,18 @@ function rateLimited(ip) {
 // ── Live data (cached, compact, numbers only) ──────────────────────────────
 let liveCache = { at: 0, data: null }
 
-async function getJson(url, timeoutMs = 15000) {
+async function getJson(url, timeoutMs = LIVE_TIMEOUT_MS) {
   const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
   if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`)
   return res.json()
 }
 
-// Python methods on the magstorm backend, called through Graftcode (no REST layer).
-// REST stays as a per-call fallback so the assistant keeps working if Graftcode is down.
-const transport = { magstorm: 'graftcode', error: null }
-
-async function graftOrRest(cfg, method, args, restUrl) {
-  try {
-    return await callSpaceWeather(cfg.graftWsUrl, method, ...args)
-  } catch (err) {
-    console.warn(`[chat] Graftcode ${method} failed, using REST:`, err.message)
-    transport.magstorm = 'rest'
-    transport.error = String(err?.message || err).slice(0, 300)
-    return getJson(restUrl)
-  }
-}
-
 async function loadLiveData(cfg) {
   if (liveCache.data && Date.now() - liveCache.at < LIVE_CACHE_MS) return liveCache.data
-  transport.magstorm = 'graftcode'
-  transport.error = null
   const [impact, briefing, helio] = await Promise.allSettled([
-    graftOrRest(cfg, 'getStormImpact', ['live'], `${cfg.magstormUrl}/api/v1/infrastructure/impact?mode=live`),
-    graftOrRest(cfg, 'getDailyBriefing', [], `${cfg.magstormUrl}/api/v1/briefing`),
-    getJson(`${cfg.satelliteUrl}/api/helio-risk`, 25000),
+    getJson(`${cfg.magstormUrl}/api/v1/infrastructure/impact?mode=live`),
+    getJson(`${cfg.magstormUrl}/api/v1/briefing`),
+    getJson(`${cfg.satelliteUrl}/api/helio-risk`),
   ])
   const val = (r) => (r.status === 'fulfilled' ? r.value : null)
   const im = val(impact)
@@ -122,7 +105,6 @@ async function loadLiveData(cfg) {
 
   const data = {
     fetched_at_utc: new Date().toISOString(),
-    fetched_via: { geomagnetic_and_briefing: transport.magstorm },
     geomagnetic: im
       ? {
           kp_index: im.live_telemetry?.kp_index ?? null,
@@ -189,7 +171,8 @@ async function loadLiveData(cfg) {
       data_sources: 'NOAA SWPC (solar wind, Bz, Kp, X-ray, protons, aurora), NASA SDO (images), CelesTrak TLE + SGP4 (satellite positions).',
     },
   }
-  liveCache = { at: Date.now(), data }
+  // Only reuse complete data: a source that was still waking up should be retried next time.
+  if (im && br && sat) liveCache = { at: Date.now(), data }
   return data
 }
 
@@ -242,9 +225,6 @@ export function createChatHandler(env = {}) {
   const cfg = {
     apiKey: env.GROQ_API_KEY || '',
     magstormUrl: (env.MAGSTORM_API_URL || DEFAULTS.MAGSTORM_API_URL).replace(/\/$/, ''),
-    graftWsUrl:
-      env.GRAFT_WS_URL ||
-      `${(env.MAGSTORM_API_URL || DEFAULTS.MAGSTORM_API_URL).replace(/\/$/, '').replace(/^http/, 'ws')}/ws`,
     satelliteUrl: (env.SATELLITE_API_URL || env.VITE_SATELLITE_API_URL || DEFAULTS.SATELLITE_API_URL).replace(/\/$/, ''),
   }
 
@@ -322,7 +302,6 @@ export function createChatHandler(env = {}) {
       answer,
       guarded: false,
       data_time: live.fetched_at_utc,
-      data_via: { ...live.fetched_via, ...(transport.error ? { graftcode_error: transport.error } : {}) },
     })
   }
 }

@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@graft/pypi-space-weather": "1.0.0",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.0",
     "@react-three/postprocessing": "^3.0.4",
@@ -25,8 +24,7 @@
     "react-dom": "^19.2.4",
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.14.1",
-    "three": "^0.183.2",
-    "ws": "^8.23.1"
+    "three": "^0.183.2"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",

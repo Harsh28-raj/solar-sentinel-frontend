@@ -36,7 +36,7 @@ Restart `npm run dev` after editing `.env.local`.
 
 ## Using a local backend
 
-Start the backend services on separate ports (see the [backend README](https://github.com/Harsh28-raj/solar-sentinel-backend#quick-start)), then point the frontend at them in `.env.local`:
+Start the backend services on separate ports (see the [backend README](https://github.com/Harsh28-raj/solar-sentinel-backend#-quick-start)), then point the frontend at them in `.env.local`:
 
 ```bash
 VITE_FLARE_API_URL=http://localhost:8000
